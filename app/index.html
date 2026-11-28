@@ -143,17 +143,31 @@
               ><span id="workspace-crumb">Overview</span>
             </div>
             <div class="header-actions">
-              <label class="theme-picker" title="Choose an accent theme"
-                ><svg class="icon" aria-hidden="true"><use href="#i-palette"></use></svg
-                ><span class="sr-only">Color theme</span>
-                <select id="theme-palette">
+              <div class="theme-picker" id="theme-picker">
+                <button type="button" class="theme-picker-trigger" id="theme-picker-trigger"
+                  aria-label="Choose color theme" aria-haspopup="true" aria-expanded="false"
+                  aria-controls="theme-picker-menu">
+                  <svg class="icon" aria-hidden="true"><use href="#i-palette"></use></svg>
+                  <span id="theme-picker-label">Aurora</span>
+                  <svg class="icon theme-chevron" aria-hidden="true"><use href="#i-chevron"></use></svg>
+                </button>
+                <div class="theme-picker-menu" id="theme-picker-menu" hidden aria-label="Color themes">
+                  <div class="theme-picker-heading">Choose your atmosphere</div>
+                  <button type="button" class="palette-option" data-palette-option="aurora" aria-pressed="true"><span class="palette-swatch swatch-aurora" aria-hidden="true"></span><span class="palette-option-copy"><strong>Aurora</strong><small>Vibrant purple and blue</small></span><span class="palette-radio" aria-hidden="true"></span></button>
+                  <button type="button" class="palette-option" data-palette-option="plasma" aria-pressed="false"><span class="palette-swatch swatch-plasma" aria-hidden="true"></span><span class="palette-option-copy"><strong>Plasma</strong><small>Bold magenta energy</small></span><span class="palette-radio" aria-hidden="true"></span></button>
+                  <button type="button" class="palette-option" data-palette-option="solar" aria-pressed="false"><span class="palette-swatch swatch-solar" aria-hidden="true"></span><span class="palette-option-copy"><strong>Solar</strong><small>Warm golden light</small></span><span class="palette-radio" aria-hidden="true"></span></button>
+                  <button type="button" class="palette-option" data-palette-option="ocean" aria-pressed="false"><span class="palette-swatch swatch-ocean" aria-hidden="true"></span><span class="palette-option-copy"><strong>Ocean</strong><small>Calm blue waves</small></span><span class="palette-radio" aria-hidden="true"></span></button>
+                  <button type="button" class="palette-option" data-palette-option="forest" aria-pressed="false"><span class="palette-swatch swatch-forest" aria-hidden="true"></span><span class="palette-option-copy"><strong>Forest</strong><small>Balanced green calm</small></span><span class="palette-radio" aria-hidden="true"></span></button>
+                </div>
+                <label class="sr-only" for="theme-palette">Color theme</label>
+                <select id="theme-palette" class="sr-only" tabindex="-1" aria-hidden="true">
                   <option value="aurora">Aurora</option>
                   <option value="plasma">Plasma</option>
                   <option value="solar">Solar</option>
                   <option value="ocean">Ocean</option>
                   <option value="forest">Forest</option>
                 </select>
-              </label>
+              </div>
               <button
                 type="button"
                 class="icon-button"
