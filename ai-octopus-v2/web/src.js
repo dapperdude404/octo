@@ -491,14 +491,53 @@ document.addEventListener('keydown', event => {
 });
 
 const paletteSelector = $('theme-palette');
+const palettePicker = $('theme-picker');
+const paletteTrigger = $('theme-picker-trigger');
+const paletteMenu = $('theme-picker-menu');
 const palettes = ['aurora', 'plasma', 'solar', 'ocean', 'forest'];
+
+function closePalette({focus = false} = {}) {
+  paletteMenu.hidden = true;
+  paletteTrigger.setAttribute('aria-expanded', 'false');
+  if (focus) paletteTrigger.focus();
+}
 
 function setPalette(value) {
   const palette = palettes.includes(value) ? value : 'aurora';
   document.documentElement.dataset.palette = palette;
   paletteSelector.value = palette;
+  $('theme-picker-label').textContent = palette.charAt(0).toUpperCase() + palette.slice(1);
+  paletteMenu.querySelectorAll('[data-palette-option]').forEach(button => {
+    button.setAttribute('aria-pressed', String(button.dataset.paletteOption === palette));
+  });
   writeSetting('localStorage', 'octo_palette', palette);
 }
+
+paletteTrigger.addEventListener('click', () => {
+  const opening = paletteMenu.hidden;
+  paletteMenu.hidden = !opening;
+  paletteTrigger.setAttribute('aria-expanded', String(opening));
+  if (opening) paletteMenu.querySelector('[aria-pressed="true"]')?.focus();
+});
+paletteMenu.querySelectorAll('[data-palette-option]').forEach(button => {
+  button.addEventListener('click', () => {
+    setPalette(button.dataset.paletteOption);
+    closePalette({focus: true});
+  });
+});
+document.addEventListener('pointerdown', event => {
+  if (!paletteMenu.hidden && !palettePicker.contains(event.target)) closePalette();
+});
+document.addEventListener('keydown', event => {
+  if (paletteMenu.hidden) return;
+  if (event.key === 'Escape') {
+    event.preventDefault();
+    closePalette({focus: true});
+  } else if (event.key === 'Tab') {
+    // Keyboard users can leave the picker normally; no modal focus trap.
+    closePalette();
+  }
+});
 
 function setTheme(light) {
   document.documentElement.classList.toggle('light', light);
