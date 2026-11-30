@@ -5,6 +5,7 @@ on:
     paths:
       - 'ai-octopus-v2/Dockerfile'
       - 'ai-octopus-v2/server/**'
+      - 'ai-octopus-v2/python/**'
       - 'ai-octopus-v2/package.json'
       - 'ai-octopus-v2/scripts/build-web.js'
       - 'ai-octopus-v2/web/**'
@@ -16,6 +17,7 @@ on:
     paths:
       - 'ai-octopus-v2/Dockerfile'
       - 'ai-octopus-v2/server/**'
+      - 'ai-octopus-v2/python/**'
       - 'ai-octopus-v2/package.json'
       - 'ai-octopus-v2/scripts/build-web.js'
       - 'ai-octopus-v2/web/**'
@@ -44,6 +46,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Test Python assistant
+        run: python3 -m unittest discover -s ai-octopus-v2/python -p 'test_*.py' -v
       - name: Build deployable Docker image
         run: docker build -f ai-octopus-v2/Dockerfile -t ai-octopus-backend:check .
       - name: Start the backend and apply PostgreSQL migrations

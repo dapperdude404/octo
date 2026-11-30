@@ -347,12 +347,17 @@ export function initAssistant({getDraft, setDraft, request, signedIn}) {
       return;
     }
 
+    if (!signedIn()) {
+      showStatus('Sign in to use Connected AI, or choose Local assistant for on-device writing tools.');
+      return; // Keep the user's message intact until authentication is available.
+    }
+
     ++connectionCheck;
     const recent = messages().slice(-10).map(item => ({
       role: item.role,
       content: item.content.slice(0, MESSAGE_LIMIT)
     }));
-    showStatus('Waiting for the connected assistant…');
+    showStatus('Contacting the AI model securely… This may take up to 45 seconds.');
     setBusy(true);
     try {
       const result = await request('/api/assistant', {message, context, history: recent});

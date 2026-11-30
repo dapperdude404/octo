@@ -11,6 +11,7 @@ const schema = z.object({
   DATABASE_URL: z.string().min(1),
   OPENAI_API_KEY: z.string().trim().default(''),
   OPENAI_MODEL: z.string().trim().min(1).default('gpt-4.1-mini'),
+  ASSISTANT_ENGINE: z.enum(['node', 'python']).default('node'),
   GPTZERO_API_KEY: z.string().optional().default(''),
   WINSTONAI_API_KEY: z.string().optional().default(''),
   COPYLEAKS_EMAIL: z.string().optional().default(''),

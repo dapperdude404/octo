@@ -52,7 +52,7 @@ test('serves Studio and provides JSON for API routes', async () => {
     providers: { gptzero: false, winston: false, copyleaks: false }
   });
   assert.deepEqual(await json('/api/assistant/status', 200), {
-    configured: false, requiresAccount: true
+    configured: false, requiresAccount: true, engine: 'node'
   });
 });
 

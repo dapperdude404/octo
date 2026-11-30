@@ -6,6 +6,7 @@ import multer from 'multer';
 import path from 'node:path';
 import { timingSafeEqual } from 'node:crypto';
 import { assistantInput, requestAssistantReply } from './assistant.js';
+import { requestPythonAssistantReply } from './python-assistant.js';
 import { oauthRouter } from './oauth.js';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
@@ -162,7 +163,7 @@ app.get('/api/scans/:id', requireAuth, async (req, res, next) => {
 });
 
 app.get('/api/assistant/status', (_req, res) => {
-  res.json({ configured: Boolean(env.OPENAI_API_KEY), requiresAccount: true });
+  res.json({ configured: Boolean(env.OPENAI_API_KEY), requiresAccount: true, engine: env.ASSISTANT_ENGINE });
 });
 const assistantLimiter = rateLimit({
   windowMs: 60_000, limit: 8, standardHeaders: 'draft-8', legacyHeaders: false,
@@ -172,7 +173,9 @@ app.post('/api/assistant', requireAuth, assistantLimiter, async (req, res, next)
   if (!env.OPENAI_API_KEY) return res.status(503).json({ error: 'Connected AI needs an OpenAI API key on the server.' });
   try {
     const input = assistantInput.parse(req.body);
-    const reply = await requestAssistantReply(input, { apiKey: env.OPENAI_API_KEY, model: env.OPENAI_MODEL });
+    const reply = env.ASSISTANT_ENGINE === 'python'
+      ? await requestPythonAssistantReply(input, { apiKey: env.OPENAI_API_KEY, model: env.OPENAI_MODEL })
+      : await requestAssistantReply(input, { apiKey: env.OPENAI_API_KEY, model: env.OPENAI_MODEL });
     res.json({ reply });
   } catch (error) {
     if (error.status) return res.status(error.status).json({ error: error.message });
