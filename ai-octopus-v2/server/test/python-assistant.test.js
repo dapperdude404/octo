@@ -53,3 +53,20 @@ test('Python service missing from host fails with a controlled error', async () 
     apiKey: 'test-secret', model: 'model-test', pythonExecutable: 'nonexistent-octo-python-binary'
   }), {status: 503});
 });
+
+test('Python assistant logs only vetted diagnostics and keeps client failures identical', async () => {
+  const message = 'Assistant model credentials were rejected. Contact the administrator.';
+  const logs = [];
+  for (const [provider_status, provider_request_id] of [[401, 'req_abc123'], [403, 'req_bad\n']]) {
+    await assert.rejects(requestPythonAssistantReply({message: 'Hello OCTO'}, {
+      apiKey: 'test-secret', model: 'model-test',
+      spawnProcess: stubSpawn({error: message, status: 503, provider_status, provider_request_id, raw: 'secret-provider-body'}),
+      warn: (...args) => logs.push(args)
+    }), error => error.status === 503 && error.message === message &&
+      !('providerStatus' in error) && !('providerRequestId' in error));
+  }
+  assert.deepEqual(logs, [
+    ['OCTO Python assistant: provider rejected request', {providerStatus: 401, providerRequestId: 'req_abc123'}],
+    ['OCTO Python assistant: provider rejected request', {providerStatus: 403}]
+  ]);
+});

@@ -9,7 +9,7 @@ const script = fileURLToPath(new URL('../../python/assistant_service.py', import
  * as an unauthenticated network service or send server credentials to Android.
  */
 export async function requestPythonAssistantReply(input, {
-  apiKey, model, pythonExecutable = 'python3', spawnProcess = spawn, timeoutMs = 34000
+  apiKey, model, pythonExecutable = 'python3', spawnProcess = spawn, timeoutMs = 34000, warn = console.warn
 } = {}) {
   if (!apiKey) throw Object.assign(Error('Connected AI needs a model key on the server.'), {status: 503});
   const payload = JSON.stringify(input);
@@ -59,6 +59,16 @@ export async function requestPythonAssistantReply(input, {
         return finish(failure('The Python assistant returned an invalid response.'));
       }
       if (typeof result.error === 'string') {
+        if (result.status === 503 && (result.provider_status === 401 || result.provider_status === 403)) {
+          // Never log worker output, headers, prompts, or credentials.
+          const diagnostic = {providerStatus: result.provider_status};
+          if (typeof result.provider_request_id === 'string' &&
+              /^req_[A-Za-z0-9]{1,96}$/.test(result.provider_request_id) &&
+              !/[\r\n]/.test(result.provider_request_id)) {
+            diagnostic.providerRequestId = result.provider_request_id;
+          }
+          warn('OCTO Python assistant: provider rejected request', diagnostic);
+        }
         const allowed = [400, 429, 502, 503, 504];
         return finish(failure(result.error, allowed.includes(result.status) ? result.status : 502));
       }
