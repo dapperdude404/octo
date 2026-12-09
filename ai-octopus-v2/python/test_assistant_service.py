@@ -1,3 +1,7 @@
+from contextlib import redirect_stdout
+from io import StringIO, BytesIO
+from types import SimpleNamespace
+from unittest.mock import patch
 import importlib.util
 import json
 import pathlib
@@ -52,6 +56,33 @@ class AssistantTests(unittest.TestCase):
         for response in [b"{}", b"not-json", b'{"choices":[{"message":{"content":""}}]}']:
             with self.assertRaises(bridge.AssistantError):
                 bridge.answer({"message": "Hi"}, "key", "model", lambda _req: response)
+
+    def test_provider_rejection_worker_output_is_safe(self):
+        for code, request_id in ((401, "req_abc123"), (403, "req_bad\nforged")):
+            with self.subTest(code=code):
+                error = urllib.error.HTTPError(
+                    bridge.PROVIDER_URL, code, "secret-reason",
+                    {"x-request-id": request_id, "authorization": "Bearer secret"},
+                    BytesIO(b"secret-provider-body"),
+                )
+                stdin = SimpleNamespace(buffer=BytesIO(b'{"message":"secret-prompt"}'))
+                stdout = StringIO()
+                with (
+                    patch.object(bridge.sys, "stdin", stdin),
+                    patch.object(bridge.os, "getenv", side_effect=lambda key, default: "secret-key" if key == "OPENAI_API_KEY" else default),
+                    patch.object(bridge.urllib.request, "urlopen", side_effect=error),
+                    redirect_stdout(stdout),
+                ):
+                    bridge.main()
+                expected = {
+                    "error": "Assistant model credentials were rejected. Contact the administrator.",
+                    "status": 503,
+                    "provider_status": code,
+                }
+                if code == 401:
+                    expected["provider_request_id"] = request_id
+                self.assertEqual(json.loads(stdout.getvalue()), expected)
+                self.assertNotIn("secret", stdout.getvalue())
 
     def test_missing_key_fails_closed(self):
         with self.assertRaises(bridge.AssistantError) as raised:
