@@ -160,7 +160,7 @@ function replyToLocal(prompt, draft, priorReply) {
 function loadHistory() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    return Object.fromEntries(['local', 'connected'].map(mode => [
+    return Object.fromEntries(['local', 'connected', 'offline'].map(mode => [
       mode,
       Array.isArray(saved?.[mode]) ? saved[mode].filter(message => message
         && ['user', 'assistant'].includes(message.role) && typeof message.content === 'string'
@@ -168,7 +168,7 @@ function loadHistory() {
         .slice(-HISTORY_LIMIT) : []
     ]));
   } catch {
-    return {local: [], connected: []};
+    return {local: [], connected: [], offline: []};
   }
 }
 
@@ -184,6 +184,9 @@ export function initAssistant({getDraft, setDraft, request, signedIn}) {
   const useDraft = byId('assistant-use-draft');
   const send = byId('assistant-send');
   const clear = byId('assistant-clear');
+  const offlineInstall = byId('assistant-offline-install');
+  const nativeOffline = () => window.Capacitor?.Plugins?.OctoOffline;
+  const androidHost = () => window.Capacitor?.getPlatform?.() === 'android';
   const history = loadHistory();
   let mode = 'local';
   let sending = false;
@@ -279,12 +282,42 @@ export function initAssistant({getDraft, setDraft, request, signedIn}) {
     }
   }
 
+  async function checkOffline() {
+    offlineInstall.hidden = !androidHost();
+    if (!androidHost() || !nativeOffline()) {
+      showStatus('Offline AI requires the OCTO Android app with its native model runtime. Browser mode is not supported.');
+      return;
+    }
+    try {
+      const state = await nativeOffline().status();
+      showStatus(state.installed
+        ? 'Offline AI ready. Your installed model runs on this Android phone without an API key.'
+        : 'Import a compatible .litertlm model using Install offline model to chat without internet.');
+    } catch {
+      showStatus('Offline model runtime is unavailable in this build.');
+    }
+  }
+
+  offlineInstall?.addEventListener('click', async () => {
+    if (!nativeOffline()) return;
+    setBusy(true);
+    showStatus('Choose a compatible .litertlm model stored on this phone. The model stays private.');
+    try {
+      const result = await nativeOffline().selectModel();
+      if (result.installed) showStatus('Offline model imported. You can now chat without internet.');
+      else showStatus('Model selection cancelled.');
+    } catch (error) {
+      showStatus(error.message || 'Unable to import offline model.');
+    } finally { setBusy(false); }
+  });
+
   function setBusy(busy) {
     sending = busy;
     transcript.setAttribute('aria-busy', String(busy));
     send.disabled = busy;
     modeSelect.disabled = busy;
     clear.disabled = busy || !messages().length;
+    if (offlineInstall) offlineInstall.disabled = busy;
   }
 
   modeSelect.value = mode;
@@ -294,8 +327,12 @@ export function initAssistant({getDraft, setDraft, request, signedIn}) {
     refreshTranscript();
     if (mode === 'connected') {
       useDraft.checked = false;
+      offlineInstall.hidden = true;
       checkConnection();
+    } else if (mode === 'offline') {
+      checkOffline();
     } else {
+      offlineInstall.hidden = true;
       showStatus('Local assistant processes writing in this browser.');
     }
   });
@@ -307,6 +344,9 @@ export function initAssistant({getDraft, setDraft, request, signedIn}) {
     prompt.value = '';
     useDraft.checked = false;
     showStatus('Conversation cleared.');
+    if (mode === 'offline' && nativeOffline()) {
+      nativeOffline().clearChat().catch(() => showStatus('The local model could not reset; restart the app.'));
+    }
     prompt.focus();
   });
 
@@ -344,6 +384,31 @@ export function initAssistant({getDraft, setDraft, request, signedIn}) {
       append({role: 'assistant', ...replyToLocal(message, context, priorReply)});
       showStatus('Local response ready.');
       prompt.focus();
+      return;
+    }
+
+    if (mode === 'offline') {
+      if (!androidHost() || !nativeOffline()) {
+        showStatus('Offline AI is only available in the OCTO Android app with the native model runtime.');
+        return;
+      }
+      if (context.length + message.length > MESSAGE_LIMIT - 100) {
+        showStatus('Offline AI has a 4000-character prompt limit. Shorten your draft selection.');
+        return;
+      }
+      setBusy(true);
+      showStatus('Generating on this phone… The first reply may take longer while the local model loads.');
+      try {
+        const localPrompt = context ? 'Draft context:\\n' + context + '\\n\\nRequest: ' + message : message;
+        const result = await nativeOffline().chat({message: localPrompt});
+        if (typeof result.reply !== 'string' || !result.reply.trim()) throw new Error('The local model returned no text.');
+        append({role: 'user', content: message});
+        append({role: 'assistant', content: result.reply.trim().slice(0, DRAFT_LIMIT)});
+        if (prompt.value.trim() === message) prompt.value = '';
+        showStatus('Offline response generated on your device.');
+      } catch (error) {
+        showStatus(error.message || 'Offline inference failed. Check model compatibility and RAM.');
+      } finally { setBusy(false); }
       return;
     }
 
