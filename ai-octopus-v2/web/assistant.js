@@ -399,7 +399,7 @@ export function initAssistant({getDraft, setDraft, request, signedIn}) {
       setBusy(true);
       showStatus('Generating on this phone… The first reply may take longer while the local model loads.');
       try {
-        const localPrompt = context ? 'Draft context:\\n' + context + '\\n\\nRequest: ' + message : message;
+        const localPrompt = context ? 'Draft context:\n' + context + '\n\nRequest: ' + message : message;
         const result = await nativeOffline().chat({message: localPrompt});
         if (typeof result.reply !== 'string' || !result.reply.trim()) throw new Error('The local model returned no text.');
         append({role: 'user', content: message});
