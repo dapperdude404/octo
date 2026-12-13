@@ -29,7 +29,7 @@ const xml = '<?xml version="1.0" encoding="utf-8"?>\n'
 for (const name of ['ic_launcher.xml', 'ic_launcher_round.xml']) {
   await writeFile(join(adaptive, name), xml);
 }
-for (const name of ['MainActivity.java', 'OctoDocumentPlugin.java']) {
+for (const name of ['MainActivity.java', 'OctoDocumentPlugin.java', 'OctoOfflinePlugin.kt']) {
   await copyFile(new URL('../native/android-src/' + name, import.meta.url),
     new URL('../android/app/src/main/java/com/octoai/app/' + name, import.meta.url));
 }
@@ -40,4 +40,19 @@ if (!manifestXml.includes('android.permission.CAMERA')) {
     '    <uses-permission android:name="android.permission.CAMERA" />\n'
     + '    <uses-feature android:name="android.hardware.camera.any" android:required="false" />\n</manifest>'));
 }
-console.log('Octo Studio launcher icons and Android file saving are ready.');
+// The offline model runtime is an opt-in Android-only dependency. No models are bundled.
+const rootGradle = new URL('../android/build.gradle', import.meta.url);
+let rootSource = await readFile(rootGradle, 'utf8');
+if (!rootSource.includes('org.jetbrains.kotlin:kotlin-gradle-plugin')) {
+  rootSource += "\n// OCTO offline model bridge\nbuildscript { dependencies { classpath 'org.jetbrains.kotlin:kotlin-gradle-plugin:2.3.0' } }\n";
+  await writeFile(rootGradle, rootSource);
+}
+const appGradle = new URL('../android/app/build.gradle', import.meta.url);
+let appSource = await readFile(appGradle, 'utf8');
+if (!appSource.includes("apply plugin: 'org.jetbrains.kotlin.android'")) {
+  appSource += "\n// OCTO on-device AI: inference is local and requires a user-imported model.\n"
+    + "apply plugin: 'org.jetbrains.kotlin.android'\n"
+    + "dependencies { implementation 'com.google.ai.edge.litertlm:litertlm-android:0.18.0' }\n";
+  await writeFile(appGradle, appSource);
+}
+console.log('Octo Studio launcher, file saving and offline model bridge are ready.');
