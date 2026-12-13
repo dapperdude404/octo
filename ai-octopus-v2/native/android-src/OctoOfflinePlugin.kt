@@ -137,7 +137,7 @@ class OctoOfflinePlugin : Plugin() {
         }
         worker.execute {
             try {
-                val reply = runBlocking {
+                val reply: String = runBlocking {
                     if (engine == null) {
                         val newEngine = Engine(EngineConfig(modelPath = modelFile.absolutePath, backend = Backend.CPU()))
                         try {
@@ -149,7 +149,7 @@ class OctoOfflinePlugin : Plugin() {
                             throw error
                         }
                     }
-                    conversation!!.sendMessage(message).text
+                    conversation!!.sendMessage(message).toString()
                 }
                 if (reply.isBlank()) throw IllegalStateException("Local model returned an empty reply.")
                 call.resolve(JSObject().put("reply", reply.take(16000)))
