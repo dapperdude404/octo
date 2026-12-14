@@ -37,7 +37,6 @@ const manifest = new URL('../android/app/src/main/AndroidManifest.xml', import.m
 let manifestXml = await readFile(manifest, 'utf8');
 if (!manifestXml.includes('android:name="libOpenCL.so"')) {
   // Optional vendor graphics libraries: don't prevent installation on CPU-only phones.
-  manifestXml = manifestXml.replace(/<application\\b/, `<application`);
   manifestXml = manifestXml.replace('</application>',
     '    <uses-native-library android:name="libvndksupport.so" android:required="false" />\n'
     + '    <uses-native-library android:name="libOpenCL.so" android:required="false" />\n'
