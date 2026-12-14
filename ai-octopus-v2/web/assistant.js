@@ -185,6 +185,7 @@ export function initAssistant({getDraft, setDraft, request, signedIn}) {
   const send = byId('assistant-send');
   const clear = byId('assistant-clear');
   const offlineInstall = byId('assistant-offline-install');
+  const offlineHelp = byId('assistant-offline-model-help');
   const nativeOffline = () => window.Capacitor?.Plugins?.OctoOffline;
   const androidHost = () => window.Capacitor?.getPlatform?.() === 'android';
   const history = loadHistory();
@@ -284,6 +285,7 @@ export function initAssistant({getDraft, setDraft, request, signedIn}) {
 
   async function checkOffline() {
     offlineInstall.hidden = !androidHost();
+    if (offlineHelp) offlineHelp.hidden = !androidHost();
     if (!androidHost() || !nativeOffline()) {
       showStatus('Offline AI requires the OCTO Android app with its native model runtime. Browser mode is not supported.');
       return;
@@ -291,8 +293,8 @@ export function initAssistant({getDraft, setDraft, request, signedIn}) {
     try {
       const state = await nativeOffline().status();
       showStatus(state.installed
-        ? 'Offline AI ready. Your installed model runs on this Android phone without an API key.'
-        : 'Import a compatible .litertlm model using Install offline model to chat without internet.');
+        ? 'Offline model installed. ' + (state.backend === 'not loaded' ? 'The chip will be selected on the first reply (GPU preferred, CPU fallback).' : 'Inference backend: ' + state.backend) + ' No API key required.'
+        : 'No offline language model installed. Download a compatible .litertlm model using Get compatible model, then tap Install offline model.');
     } catch {
       showStatus('Offline model runtime is unavailable in this build.');
     }
@@ -328,11 +330,13 @@ export function initAssistant({getDraft, setDraft, request, signedIn}) {
     if (mode === 'connected') {
       useDraft.checked = false;
       offlineInstall.hidden = true;
+      if (offlineHelp) offlineHelp.hidden = true;
       checkConnection();
     } else if (mode === 'offline') {
       checkOffline();
     } else {
       offlineInstall.hidden = true;
+      if (offlineHelp) offlineHelp.hidden = true;
       showStatus('Local assistant processes writing in this browser.');
     }
   });
@@ -405,7 +409,7 @@ export function initAssistant({getDraft, setDraft, request, signedIn}) {
         append({role: 'user', content: message});
         append({role: 'assistant', content: result.reply.trim().slice(0, DRAFT_LIMIT)});
         if (prompt.value.trim() === message) prompt.value = '';
-        showStatus('Offline response generated on your device.');
+        showStatus('Offline response generated on your phone (' + (result.backend || 'local processor') + ').');
       } catch (error) {
         showStatus(error.message || 'Offline inference failed. Check model compatibility and RAM.');
       } finally { setBusy(false); }
