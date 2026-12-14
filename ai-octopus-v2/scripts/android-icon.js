@@ -34,7 +34,15 @@ for (const name of ['MainActivity.java', 'OctoDocumentPlugin.java', 'OctoOffline
     new URL('../android/app/src/main/java/com/octoai/app/' + name, import.meta.url));
 }
 const manifest = new URL('../android/app/src/main/AndroidManifest.xml', import.meta.url);
-const manifestXml = await readFile(manifest, 'utf8');
+let manifestXml = await readFile(manifest, 'utf8');
+if (!manifestXml.includes('android:name="libOpenCL.so"')) {
+  // Optional vendor graphics libraries: don't prevent installation on CPU-only phones.
+  manifestXml = manifestXml.replace('</application>',
+    '    <uses-native-library android:name="libvndksupport.so" android:required="false" />\n'
+    + '    <uses-native-library android:name="libOpenCL.so" android:required="false" />\n'
+    + '</application>');
+  await writeFile(manifest, manifestXml);
+}
 if (!manifestXml.includes('android.permission.CAMERA')) {
   await writeFile(manifest, manifestXml.replace('</manifest>',
     '    <uses-permission android:name="android.permission.CAMERA" />\n'

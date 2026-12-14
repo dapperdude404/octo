@@ -32,6 +32,7 @@ class OctoOfflinePlugin : Plugin() {
     private val modelFile: File get() = File(context.filesDir, "octo-offline-model.litertlm")
     private var engine: Engine? = null
     private var conversation: com.google.ai.edge.litertlm.Conversation? = null
+    @Volatile private var activeBackend = "not loaded"
     private val maxModelBytes = 3L * 1024 * 1024 * 1024
 
     @PluginMethod
@@ -39,7 +40,9 @@ class OctoOfflinePlugin : Plugin() {
         val present = modelFile.isFile && modelFile.length() > 0
         call.resolve(JSObject().put("available", true).put("installed", present)
             .put("modelBytes", if (present) modelFile.length() else 0)
-            .put("busy", busy.get()))
+            .put("busy", busy.get())
+            .put("backend", activeBackend)
+            .put("chip", if (android.os.Build.VERSION.SDK_INT >= 31) android.os.Build.SOC_MODEL else android.os.Build.HARDWARE))
     }
 
     @PluginMethod
@@ -139,20 +142,44 @@ class OctoOfflinePlugin : Plugin() {
             try {
                 val reply: String = runBlocking {
                     if (engine == null) {
-                        val newEngine = Engine(EngineConfig(modelPath = modelFile.absolutePath, backend = Backend.CPU()))
+                        // Prefer GPU where available; a working CPU fallback is mandatory.
+                        // NPU requires vendor-specific libraries and compatible model artifacts.
                         try {
-                            newEngine.initialize()
-                            engine = newEngine
-                            conversation = newEngine.createConversation()
-                        } catch (error: Exception) {
-                            newEngine.close()
-                            throw error
+                            val accelerated = Engine(EngineConfig(
+                                modelPath = modelFile.absolutePath,
+                                backend = Backend.GPU(),
+                                cacheDir = context.cacheDir.absolutePath
+                            ))
+                            try {
+                                accelerated.initialize()
+                                conversation = accelerated.createConversation()
+                                engine = accelerated
+                                activeBackend = "GPU"
+                            } catch (gpuFailure: Exception) {
+                                accelerated.close()
+                                throw gpuFailure
+                            }
+                        } catch (_: Exception) {
+                            val fallback = Engine(EngineConfig(
+                                modelPath = modelFile.absolutePath,
+                                backend = Backend.CPU(),
+                                cacheDir = context.cacheDir.absolutePath
+                            ))
+                            try {
+                                fallback.initialize()
+                                conversation = fallback.createConversation()
+                                engine = fallback
+                                activeBackend = "CPU"
+                            } catch (cpuFailure: Exception) {
+                                fallback.close()
+                                throw cpuFailure
+                            }
                         }
                     }
                     conversation!!.sendMessage(message).toString()
                 }
                 if (reply.isBlank()) throw IllegalStateException("Local model returned an empty reply.")
-                call.resolve(JSObject().put("reply", reply.take(16000)))
+                call.resolve(JSObject().put("reply", reply.take(16000)).put("backend", activeBackend))
             } catch (_: Exception) {
                 closeModel()
                 call.reject("Local inference failed. Check model compatibility and available RAM.")
@@ -183,6 +210,7 @@ class OctoOfflinePlugin : Plugin() {
         conversation = null
         try { engine?.close() } catch (_: Exception) {}
         engine = null
+        activeBackend = "not loaded"
     }
 
     override fun handleOnDestroy() {
