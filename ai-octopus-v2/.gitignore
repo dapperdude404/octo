@@ -4,3 +4,5 @@ server/public/
 android/
 .DS_Store
 *.log
+# Locally installed LLM weights (never commit)
+*.gguf
