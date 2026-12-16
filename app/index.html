@@ -590,6 +590,8 @@
           <label class="font-upload">Custom PDF font <span>(optional)</span><input id="doc-font-file" type="file" accept=".ttf,.otf,font/ttf,font/otf"></label>
         </div>
         <button class="btn btn-primary" type="submit" id="doc-create">Download PDF</button>
+        <button class="btn btn-secondary" type="button" id="doc-share" hidden>Share PDF</button>
+        <button class="btn btn-secondary" type="button" id="doc-print" hidden>Print PDF</button>
       </div>
       <p id="doc-export-status" class="feature-status" role="status">Add or import text to start.</p>
       <p class="helper-text">PDF and Word conversion preserve editable text. Original layouts and graphics require a different conversion workflow. OCR is needed for scanned PDFs.</p>
@@ -610,6 +612,8 @@
       <label id="pdf-tool-paper-field" hidden>Paper<select class="form-control" id="pdf-tool-paper"><option value="a4">A4</option><option value="letter">US Letter</option></select></label>
       <p class="helper-text">For combined files and images, pages follow the order of the selected files. Documents are processed on this device.</p>
       <button class="btn btn-primary" id="pdf-tool-create" type="submit">Download PDF</button>
+      <button class="btn btn-secondary" type="button" id="pdf-tool-share">Share PDF</button>
+      <button class="btn btn-secondary" type="button" id="pdf-tool-print">Print PDF</button>
     </div>
     <p id="pdf-tool-status" class="feature-status" role="status"></p>
   </form>
