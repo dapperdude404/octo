@@ -28,6 +28,8 @@ test('offline mode is part of the existing AI Assistant UI, not a separate scree
   assert.match(html, /id="assistant-offline-install"/);
   assert.match(html, /id="assistant-offline-model-help"/);
   assert.match(script, /result\.backend/);
+  assert.match(script, /result\.generationMs/);
+  assert.match(script, /result\.loadMs/);
   assert.match(script, /window\.Capacitor\?\.Plugins\?\.OctoOffline/);
   assert.match(script, /nativeOffline\(\)\.selectModel\(\)/);
   assert.match(script, /nativeOffline\(\)\.chat\(\{message: localPrompt\}\)/);

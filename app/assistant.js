@@ -409,7 +409,7 @@ export function initAssistant({getDraft, setDraft, request, signedIn}) {
         append({role: 'user', content: message});
         append({role: 'assistant', content: result.reply.trim().slice(0, DRAFT_LIMIT)});
         if (prompt.value.trim() === message) prompt.value = '';
-        showStatus('Offline response generated on your phone (' + (result.backend || 'local processor') + ').');
+        showStatus('Offline response on ' + (result.backend || 'device') + ' · model load ' + ((result.loadMs || 0) / 1000).toFixed(1) + 's · generation ' + ((result.generationMs || 0) / 1000).toFixed(1) + 's.');
       } catch (error) {
         showStatus(error.message || 'Offline inference failed. Check model compatibility and RAM.');
       } finally { setBusy(false); }

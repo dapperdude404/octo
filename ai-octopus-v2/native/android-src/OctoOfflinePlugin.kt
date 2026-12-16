@@ -14,6 +14,8 @@ import com.getcapacitor.annotation.CapacitorPlugin
 import com.google.ai.edge.litertlm.Backend
 import com.google.ai.edge.litertlm.Engine
 import com.google.ai.edge.litertlm.EngineConfig
+import com.google.ai.edge.litertlm.ConversationConfig
+import com.google.ai.edge.litertlm.Contents
 import kotlinx.coroutines.runBlocking
 import java.io.File
 import java.io.FileOutputStream
@@ -34,6 +36,10 @@ class OctoOfflinePlugin : Plugin() {
     private var conversation: com.google.ai.edge.litertlm.Conversation? = null
     @Volatile private var activeBackend = "not loaded"
     private val maxModelBytes = 3L * 1024 * 1024 * 1024
+    private val conversationConfig = ConversationConfig(
+        systemInstruction = Contents.of("You are OCTO, an offline assistant. Reply briefly to greetings (one sentence). Answer questions clearly, in the requested language. Avoid unnecessary introductions and repetition."),
+        maxOutputToken = 256
+    )
 
     @PluginMethod
     fun status(call: PluginCall) {
@@ -140,7 +146,11 @@ class OctoOfflinePlugin : Plugin() {
         }
         worker.execute {
             try {
+                val startedNs = System.nanoTime()
+                var modelLoadMs = 0L
+                var generationMs = 0L
                 val reply: String = runBlocking {
+                    val initStartNs = System.nanoTime()
                     if (engine == null) {
                         // Prefer GPU where available; a working CPU fallback is mandatory.
                         // NPU requires vendor-specific libraries and compatible model artifacts.
@@ -152,7 +162,7 @@ class OctoOfflinePlugin : Plugin() {
                             ))
                             try {
                                 accelerated.initialize()
-                                conversation = accelerated.createConversation()
+                                conversation = accelerated.createConversation(conversationConfig)
                                 engine = accelerated
                                 activeBackend = "GPU"
                             } catch (gpuFailure: Exception) {
@@ -167,7 +177,7 @@ class OctoOfflinePlugin : Plugin() {
                             ))
                             try {
                                 fallback.initialize()
-                                conversation = fallback.createConversation()
+                                conversation = fallback.createConversation(conversationConfig)
                                 engine = fallback
                                 activeBackend = "CPU"
                             } catch (cpuFailure: Exception) {
@@ -176,10 +186,16 @@ class OctoOfflinePlugin : Plugin() {
                             }
                         }
                     }
-                    conversation!!.sendMessage(message).toString()
+                    modelLoadMs = (System.nanoTime() - initStartNs) / 1_000_000
+                    val generationStartNs = System.nanoTime()
+                    val response = conversation!!.sendMessage(message).toString()
+                    generationMs = (System.nanoTime() - generationStartNs) / 1_000_000
+                    response
                 }
                 if (reply.isBlank()) throw IllegalStateException("Local model returned an empty reply.")
-                call.resolve(JSObject().put("reply", reply.take(16000)).put("backend", activeBackend))
+                call.resolve(JSObject().put("reply", reply.take(16000)).put("backend", activeBackend)
+                    .put("loadMs", modelLoadMs).put("generationMs", generationMs)
+                    .put("totalMs", (System.nanoTime() - startedNs) / 1_000_000))
             } catch (_: Exception) {
                 closeModel()
                 call.reject("Local inference failed. Check model compatibility and available RAM.")
