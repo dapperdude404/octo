@@ -1,6 +1,6 @@
 import { validateImportedDocument } from './draft-guards.js';
 import {countWords} from './core.js';
-import {downloadFile, loadVendor, vendorUrl} from './vendor-loader.js';
+import {downloadFile, shareOrPrintPdf, loadVendor, vendorUrl} from './vendor-loader.js';
 
 const PDF_MIME = 'application/pdf';
 const WORD_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
@@ -223,6 +223,8 @@ export function initDocumentStudio({getDraft, sendToDraft}) {
   function updateFormat() {
     $('doc-pdf-settings').hidden = format.value !== 'pdf';
     download.textContent = 'Download ' + (format.value === 'docx' ? 'Word' : format.value.toUpperCase());
+    $('doc-share').hidden = format.value !== 'pdf';
+    $('doc-print').hidden = format.value !== 'pdf';
   }
 
   const workflows = {
@@ -285,14 +287,15 @@ export function initDocumentStudio({getDraft, sendToDraft}) {
 
   text.addEventListener('input', () => updateText());
   format.addEventListener('change', () => { markWorkflow(null); updateFormat(); });
-  $('doc-form').onsubmit = async event => {
-    event.preventDefault();
+  async function runDocAction(pdfAction = 'save') {
     if (exporting || !text.value.trim()) return;
     if (text.value.length > textLimit) { status.textContent = 'Limit exports to 150,000 characters.'; return; }
     const output = format.value;
     const name = documentName($('doc-title').value);
     exporting = true;
     download.disabled = true;
+    $('doc-share').disabled = true;
+    $('doc-print').disabled = true;
     status.textContent = 'Creating your ' + output.toUpperCase() + '…';
     try {
       const [data, type] = await exportText(output, {
@@ -303,16 +306,24 @@ export function initDocumentStudio({getDraft, sendToDraft}) {
         pageNumbers: $('doc-page-numbers').checked,
         customFont: $('doc-font-file').files[0]
       });
-      const result = await downloadFile(data, type, name + '.' + output);
-      status.textContent = result === 'cancelled' ? 'Save cancelled.'
+      const result = pdfAction === 'save'
+        ? await downloadFile(data, type, name + '.' + output)
+        : await shareOrPrintPdf(data, name + '.pdf', pdfAction);
+      status.textContent = result === 'cancelled' ? 'Action cancelled.'
+        : pdfAction !== 'save' ? (pdfAction === 'share' ? 'Android share chooser opened.' : 'Print preview opened. Confirm printing in Android.')
         : output.toUpperCase() + (result === 'saved' ? ' saved.' : ' download started.');
     } catch (error) {
       status.textContent = error.message || 'Could not create this document.';
     } finally {
       exporting = false;
       download.disabled = !text.value.trim();
+      $('doc-share').disabled = !text.value.trim();
+      $('doc-print').disabled = !text.value.trim();
     }
-  };
+  }
+  $('doc-form').onsubmit = event => { event.preventDefault(); void runDocAction('save'); };
+  $('doc-share').onclick = () => { void runDocAction('share'); };
+  $('doc-print').onclick = () => { void runDocAction('print'); };
   markWorkflow('maker');
   updateFormat();
   updateText();
@@ -360,8 +371,7 @@ export function initPdfTools() {
     $('pdf-tool-file-names').textContent = [...files.files].map(file => file.name).join(' · ');
   };
 
-  $('pdf-tool-form').onsubmit = async event => {
-    event.preventDefault();
+  async function runPdfAction(pdfAction = 'save') {
     if (action.disabled) return;
     const chosen = [...files.files];
     const operation = mode.value;
@@ -374,6 +384,8 @@ export function initPdfTools() {
       return;
     }
     action.disabled = true;
+    $('pdf-tool-share').disabled = true;
+    $('pdf-tool-print').disabled = true;
     status.textContent = 'Building PDF…';
     try {
       const {PDFDocument} = await loadVendor('pdf-lib.js', 'PDFLib');
@@ -396,14 +408,24 @@ export function initPdfTools() {
           for (const page of await pdf.copyPages(source, selected)) pdf.addPage(page);
         }
       }
-      const result = await downloadFile(await pdf.save(), PDF_MIME, documentName($('pdf-tool-name').value, 'octo-pages') + '.pdf');
-      status.textContent = result === 'cancelled' ? 'Save cancelled.'
+      const name = documentName($('pdf-tool-name').value, 'octo-pages') + '.pdf';
+      const pdfBytes = await pdf.save();
+      const result = pdfAction === 'save'
+        ? await downloadFile(pdfBytes, PDF_MIME, name)
+        : await shareOrPrintPdf(pdfBytes, name, pdfAction);
+      status.textContent = result === 'cancelled' ? 'Action cancelled.'
+        : pdfAction !== 'save' ? (pdfAction === 'share' ? 'PDF share chooser opened.' : 'Print preview opened.')
         : pdf.getPageCount().toLocaleString() + ' pages · ' + (result === 'saved' ? 'PDF saved.' : 'PDF download started.');
     } catch (error) {
       status.textContent = error.message || 'Could not read one of the selected files.';
     } finally {
       action.disabled = false;
+      $('pdf-tool-share').disabled = false;
+      $('pdf-tool-print').disabled = false;
     }
-  };
+  }
+  $('pdf-tool-form').onsubmit = event => { event.preventDefault(); void runPdfAction('save'); };
+  $('pdf-tool-share').onclick = () => { void runPdfAction('share'); };
+  $('pdf-tool-print').onclick = () => { void runPdfAction('print'); };
   updateMode();
 }
