@@ -33,8 +33,22 @@ for (const name of ['MainActivity.java', 'OctoDocumentPlugin.java', 'OctoOffline
   await copyFile(new URL('../native/android-src/' + name, import.meta.url),
     new URL('../android/app/src/main/java/com/octoai/app/' + name, import.meta.url));
 }
+// Share PDFs only through scoped, temporary FileProvider content URIs.
+await mkdir(join(resources, 'xml'), {recursive: true});
+await copyFile(new URL('../native/android-src/octo_share_paths.xml', import.meta.url),
+  join(resources, 'xml', 'octo_share_paths.xml'));
 const manifest = new URL('../android/app/src/main/AndroidManifest.xml', import.meta.url);
 let manifestXml = await readFile(manifest, 'utf8');
+if (!manifestXml.includes('android:name="androidx.core.content.FileProvider"')) {
+  manifestXml = manifestXml.replace('</application>',
+    '    <provider android:name="androidx.core.content.FileProvider"\\n'
+    + '        android:authorities="${applicationId}.octo.files"\\n'
+    + '        android:exported="false" android:grantUriPermissions="true">\\n'
+    + '        <meta-data android:name="android.support.FILE_PROVIDER_PATHS"\\n'
+    + '            android:resource="@xml/octo_share_paths" />\\n'
+    + '    </provider>\\n</application>');
+  await writeFile(manifest, manifestXml);
+}
 if (!manifestXml.includes('android:name="libOpenCL.so"')) {
   // Optional vendor graphics libraries: don't prevent installation on CPU-only phones.
   manifestXml = manifestXml.replace('</application>',
