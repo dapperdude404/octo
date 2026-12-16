@@ -137,7 +137,7 @@ public class OctoDocumentPlugin extends Plugin {
     private boolean validPdf(PluginCall call) {
         String name = call.getString("name", "octo-document.pdf");
         return draft != null && !choosing && size > 0 && name.length() <= 120
-            && name.matches("[A-Za-z0-9][A-Za-z0-9 ._()-]*\\\\.pdf")
+            && name.matches("[A-Za-z0-9][A-Za-z0-9 ._()-]*\\.pdf")
             && name.indexOf('/') < 0 && name.indexOf(92) < 0;
     }
 
