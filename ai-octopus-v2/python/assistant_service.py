@@ -6,6 +6,7 @@ No Python package installation or local model download is required.
 """
 import json
 import os
+import re
 import sys
 import urllib.error
 import urllib.request
@@ -22,9 +23,11 @@ SYSTEM = (
 
 
 class AssistantError(Exception):
-    def __init__(self, message, status=502):
+    def __init__(self, message, status=502, provider_status=None, provider_request_id=None):
         super().__init__(message)
         self.status = status
+        self.provider_status = provider_status
+        self.provider_request_id = provider_request_id
 
 
 def validate(payload):
@@ -86,7 +89,13 @@ def answer(payload, api_key, model, transport=None):
         if err.code == 429:
             raise AssistantError("Assistant provider request limit reached.", 429) from None
         if err.code in (401, 403):
-            raise AssistantError("Assistant model credentials were rejected. Contact the administrator.", 503) from None
+            request_id = err.headers.get("x-request-id") if err.headers else None
+            if not isinstance(request_id, str) or not re.fullmatch(r"req_[A-Za-z0-9]{1,96}", request_id):
+                request_id = None
+            raise AssistantError(
+                "Assistant model credentials were rejected. Contact the administrator.",
+                503, provider_status=err.code, provider_request_id=request_id,
+            ) from None
         raise AssistantError("The assistant provider could not complete the request.", 502) from None
     except (urllib.error.URLError, TimeoutError, OSError):
         raise AssistantError("Could not reach the assistant provider. Try again.", 502) from None
@@ -116,6 +125,11 @@ def main():
         output = {"reply": reply}
     except AssistantError as error:
         output = {"error": str(error), "status": error.status}
+        # This JSON is read by the Node gateway, not returned to the client.
+        if error.provider_status is not None:
+            output["provider_status"] = error.provider_status
+            if error.provider_request_id is not None:
+                output["provider_request_id"] = error.provider_request_id
     print(json.dumps(output, ensure_ascii=False), flush=True)
 
 
