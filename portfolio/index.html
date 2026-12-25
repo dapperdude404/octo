@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Aryan Sengar</title>
+  <meta name="description" content="Public engineering portfolio for Aryan Sengar. OCTO v5.0.0 is the latest release. The live demo is the document studio." />
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #121612;
+      --ink-2: #1b2119;
+      --paper: #f4efe4;
+      --paper-ink: #1c1914;
+      --paper-muted: #5e584e;
+      --fg: #f3ecdf;
+      --muted: #a39b8c;
+      --line: #343c31;
+      --copper: #e08a45;
+      --copper-ink: #2a1608;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--ink);
+      color: var(--fg);
+      font: 17px/1.5 system-ui, sans-serif;
+    }
+    a { color: inherit; }
+    main { max-width: 64rem; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; }
+    header, .row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+    .mark { width: 2rem; height: 2rem; color: var(--copper); }
+    .kicker { letter-spacing: 0.14em; text-transform: uppercase; color: var(--copper); font-size: 0.8rem; }
+    h1, h2, h3 { font-family: Georgia, "Iowan Old Style", serif; font-weight: 560; letter-spacing: -0.02em; }
+    h1 { font-size: clamp(3rem, 8vw, 5.5rem); line-height: 0.95; margin: 0.4rem 0 0; }
+    h2 { font-size: 2rem; margin: 0; }
+    h3 { font-size: 1.7rem; margin: 0; }
+    .lede { max-width: 38rem; color: var(--muted); font-size: 1.15rem; }
+    .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.5rem; }
+    .btn, .chip, .link {
+      min-height: 2.75rem;
+      display: inline-flex;
+      align-items: center;
+      text-decoration: none;
+    }
+    .btn { border-radius: 0.6rem; padding: 0 1.1rem; }
+    .solid { background: var(--copper); color: var(--copper-ink); font-weight: 600; }
+    .ghost { border: 1px solid var(--line); }
+    .facts { display: grid; margin-top: 3rem; border: 1px solid var(--line); border-radius: 0.8rem; overflow: hidden; }
+    .facts div { background: var(--ink-2); padding: 1rem 1.2rem; }
+    .facts span { display: block; color: var(--muted); font-size: 0.9rem; }
+    .work { margin-top: 4rem; }
+    .filters { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    .chip { border: 1px solid var(--line); background: transparent; color: var(--muted); border-radius: 0.6rem; padding: 0 0.9rem; font: inherit; cursor: pointer; }
+    .chip[aria-pressed="true"] { background: var(--copper); color: var(--copper-ink); border-color: var(--copper); }
+    .lead { margin-top: 1.5rem; background: var(--paper); color: var(--paper-ink); border-radius: 0.8rem; padding: 1.6rem; }
+    .lead p, .item p { max-width: 40rem; }
+    .meta { color: var(--paper-muted); font-size: 0.85rem; letter-spacing: 0.06em; text-transform: uppercase; }
+    .links { display: flex; flex-wrap: wrap; gap: 0.4rem 1.2rem; font-weight: 600; }
+    .item { border-bottom: 1px solid var(--line); padding: 1.3rem 0; }
+    .item .meta { color: var(--muted); text-transform: none; letter-spacing: 0; }
+    .item .links a { color: var(--copper); font-weight: 500; }
+    .split { margin-top: 4rem; display: grid; gap: 1.5rem; }
+    dt { margin-top: 1rem; }
+    dd { margin: 0.2rem 0 0; color: var(--muted); }
+    footer { margin-top: 4rem; border-top: 1px solid var(--line); padding-top: 1rem; color: var(--muted); font-size: 0.9rem; }
+    @media (min-width: 720px) {
+      .facts { grid-template-columns: repeat(3, 1fr); }
+      .split { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <a href="#top" style="display:flex;align-items:center;gap:0.7rem;text-decoration:none">
+        <svg class="mark" viewBox="0 0 32 32" aria-hidden="true">
+          <circle cx="16" cy="16" r="3" fill="currentColor"></circle>
+          <g stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <line x1="16" y1="9.5" x2="16" y2="3"></line>
+            <line x1="20.6" y1="11.4" x2="25.3" y2="6.7"></line>
+            <line x1="22.5" y1="16" x2="29" y2="16"></line>
+            <line x1="20.6" y1="20.6" x2="25.3" y2="25.3"></line>
+            <line x1="16" y1="22.5" x2="16" y2="29"></line>
+            <line x1="11.4" y1="20.6" x2="6.7" y2="25.3"></line>
+            <line x1="9.5" y1="16" x2="3" y2="16"></line>
+            <line x1="11.4" y1="11.4" x2="6.7" y2="6.7"></line>
+          </g>
+        </svg>
+        <span>dapperdude404</span>
+      </a>
+      <a class="link" href="https://github.com/dapperdude404">GitHub</a>
+    </header>
+
+    <section id="top" style="margin-top:4rem">
+      <p class="kicker">Independent engineer</p>
+      <h1>Aryan Sengar</h1>
+      <p class="lede">Graduate researcher in explainable AI, low-power edge work, and retrieval. The public record stays the size of the evidence.</p>
+      <div class="actions">
+        <a class="btn solid" href="https://dapperdude404.github.io/octo/app/">Open the OCTO demo</a>
+        <a class="btn ghost" href="https://github.com/dapperdude404/octo">OCTO source</a>
+      </div>
+    </section>
+
+    <section class="facts">
+      <div><span>Latest release</span>OCTO v5.0.0</div>
+      <div><span>What is live</span>The document studio</div>
+      <div><span>Not released</span>Offline model runtime</div>
+    </section>
+
+    <section class="work">
+      <div class="row">
+        <h2>Work</h2>
+        <div class="filters" role="group" aria-label="Filter by stage">
+          <button class="chip" type="button" data-stage="All" aria-pressed="true">All</button>
+          <button class="chip" type="button" data-stage="Live">Live</button>
+          <button class="chip" type="button" data-stage="Research">Research</button>
+          <button class="chip" type="button" data-stage="Building">Building</button>
+        </div>
+      </div>
+      <div id="list"></div>
+    </section>
+
+    <section class="split">
+      <div>
+        <h2>Practice</h2>
+        <p class="lede">Tools used in public work. A name here is not a claim of production mastery.</p>
+      </div>
+      <dl>
+        <dt>Models and data</dt><dd>Python, PyTorch, scikit-learn, SHAP</dd>
+        <dt>Applications</dt><dd>JavaScript, Node, Streamlit, FastAPI</dd>
+        <dt>Delivery</dt><dd>Android experiments, GitHub Actions, PostgreSQL</dd>
+        <dt>Studying</dt><dd>Rust, RAG, ONNX, on-device inference</dd>
+      </dl>
+    </section>
+
+    <footer>Aryan Sengar · dapperdude404. No client logos, follower counts, or unreleased features. The OCTO product itself is unchanged.</footer>
+  </main>
+  <script>
+    const projects = [
+      { name: "OCTO AI", stage: "Live", mark: "v5.0.0", summary: "Writing and document workspace. The public demo is the document studio. Pattern scores estimate habits, not authorship. An offline model runtime is not released.", links: [["Demo", "https://dapperdude404.github.io/octo/app/"], ["Source", "https://github.com/dapperdude404/octo"], ["Releases", "https://github.com/dapperdude404/octo/releases"]] },
+      { name: "AI Balance Buddy", stage: "Research", mark: "Demo", summary: "Explainable look at self-reported AI-use patterns. A research demo, not a validated study.", links: [["Demo", "https://ai-balance-buddy-efjzcwv3ohhckmzbuaapcp.streamlit.app/"], ["Source", "https://github.com/dapperdude404/ai-balance-buddy"]] },
+      { name: "SmartPlant AI", stage: "Research", mark: "Demo", summary: "Leaf-image experiments. The limits of the dataset stay on the page.", links: [["Demo", "https://tinyguard-ai-rhqchfw8wkoqetj3zcwcsd.streamlit.app/"], ["Source", "https://github.com/dapperdude404/tinyguard-ai"]] },
+      { name: "Swaadfolio", stage: "Live", mark: "Local", summary: "Indian recipe collection that stays in the browser.", links: [["Source", "https://github.com/dapperdude404/swaadfolio"]] },
+      { name: "AI Laptop Manager", stage: "Building", mark: "Windows", summary: "Visibility and guarded cleanup for a Windows machine. It does not act on its own.", links: [["Source", "https://github.com/dapperdude404/ai-laptop-manager"]] },
+      { name: "INKVERSE", stage: "Building", mark: "Preview", summary: "Digital publishing concept. The web preview is public. The source is private.", links: [["Preview", "https://inkverse-evolution.onrender.com"]] },
+      { name: "Balance Share", stage: "Building", mark: "Draft", summary: "Device-to-device transfer. Still an engineering repository.", links: [["Source", "https://github.com/dapperdude404/balance-share"]] }
+    ];
+
+    const list = document.querySelector("#list");
+    let stage = "All";
+
+    function draw() {
+      const shown = projects.filter((project) => stage === "All" || project.stage === stage);
+      if (!shown.length) {
+        list.innerHTML = "<p class='lede'>Nothing in this stage.</p>";
+        return;
+      }
+      const [lead, ...rest] = shown;
+      const card = (project, featured) => {
+        const links = project.links.map(([label, href]) => `<a href="${href}">${label}</a>`).join("");
+        if (featured) {
+          return `<article class="lead"><div class="row"><h3>${project.name}</h3><p class="meta">${project.stage} · ${project.mark}</p></div><p>${project.summary}</p><p class="links">${links}</p></article>`;
+        }
+        return `<article class="item"><div class="row"><h3>${project.name}</h3><p class="meta">${project.stage} · ${project.mark}</p></div><p>${project.summary}</p><p class="links">${links}</p></article>`;
+      };
+      list.innerHTML = card(lead, true) + rest.map((project) => card(project, false)).join("");
+    }
+
+    document.querySelectorAll(".chip").forEach((button) => {
+      button.addEventListener("click", () => {
+        stage = button.dataset.stage;
+        document.querySelectorAll(".chip").forEach((item) => item.setAttribute("aria-pressed", String(item === button)));
+        draw();
+      });
+    });
+    draw();
+  </script>
+</body>
+</html>
