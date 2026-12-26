@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="octo-vendor-root" content="../../app/vendor/" />
+<title>OCTO Document Pattern Report</title>
+<meta name="description" content="Check PDF, Word, and text files for OCTO surface-pattern signals. This is not a validated AI-authorship detector." />
+<style>
+:root { color-scheme: dark; --ink:#0c100d; --panel:#141a16; --line:#2b342c; --fg:#f3ecdf; --muted:#a39b8c; --copper:#e08a45; --ink-on:#2a1608; --good:#9dcc8a; --warn:#e0b15a; --bad:#e07a6a; }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--ink); color:var(--fg); font:16px/1.5 system-ui,sans-serif; }
+main { max-width:72rem; margin:0 auto; padding:1.4rem 1.1rem 4rem; }
+header { display:flex; justify-content:space-between; gap:1rem; align-items:flex-end; flex-wrap:wrap; }
+.kicker { color:var(--copper); letter-spacing:.14em; text-transform:uppercase; font-size:.75rem; margin:0; }
+h1 { font-family:Georgia,serif; font-size:clamp(2.2rem,5vw,3.4rem); line-height:.95; margin:.3rem 0; }
+.muted { color:var(--muted); }
+.drop { margin-top:1.2rem; border:1px dashed var(--line); border-radius:.8rem; padding:1.4rem; background:var(--panel); }
+.drop.over { border-color:var(--copper); }
+input[type=file] { display:block; margin-top:.6rem; }
+.btn { min-height:2.6rem; border:1px solid var(--line); background:transparent; color:var(--fg); border-radius:.55rem; padding:0 .9rem; font:inherit; cursor:pointer; }
+.btn.solid { background:var(--copper); color:var(--ink-on); border-color:var(--copper); font-weight:650; }
+.row { display:flex; gap:.6rem; flex-wrap:wrap; align-items:center; margin-top:.8rem; }
+.grid { display:grid; gap:.8rem; margin-top:1rem; }
+.card { background:var(--panel); border:1px solid var(--line); border-radius:.75rem; padding:1rem; }
+.score { font-family:Georgia,serif; font-size:4rem; line-height:1; margin:.2rem 0; }
+.bar { height:.45rem; background:#222; border-radius:99px; overflow:hidden; }
+.bar span { display:block; height:100%; background:var(--copper); }
+mark { background:#5a3a1c; color:var(--fg); border-radius:.2rem; padding:0 .15rem; }
+pre { white-space:pre-wrap; font:inherit; max-height:22rem; overflow:auto; }
+footer { margin-top:2rem; color:var(--muted); font-size:.85rem; }
+@media (min-width:860px) { .grid.two { grid-template-columns: 18rem 1fr; } .grid.three { grid-template-columns:repeat(3,1fr); } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <p class="kicker">ARYAN SINGH STUDIO · OCTO</p>
+      <h1>Document pattern report</h1>
+      <p class="muted">Read a PDF, Word, or text file on this device and score selected writing patterns. This is not proof that AI wrote the document.</p>
+    </div>
+    <a class="btn" href="../index.html">Back to workstation</a>
+  </header>
+
+  <section class="drop" id="drop">
+    <strong>Drop a PDF, DOCX, or TXT file</strong>
+    <p class="muted">Selectable text only. Scanned PDFs need OCR first. Limit 20 MB and 200 pages.</p>
+    <input id="file" type="file" accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" />
+    <div class="row">
+      <button class="btn solid" type="button" id="sample">Try a sample</button>
+      <span id="status" class="muted">No file yet.</span>
+    </div>
+  </section>
+
+  <section id="report" hidden>
+    <div class="grid two">
+      <article class="card">
+        <p class="muted">Surface-pattern score</p>
+        <p class="score" id="score">0</p>
+        <p id="label"></p>
+        <p class="muted" id="meta"></p>
+      </article>
+      <article class="card">
+        <h2>Signals</h2>
+        <div id="signals"></div>
+        <p class="muted" id="warning"></p>
+      </article>
+    </div>
+    <div class="grid three" id="sections"></div>
+    <article class="card" style="margin-top:.8rem">
+      <div class="row" style="justify-content:space-between">
+        <h2 style="margin:0">Extracted text</h2>
+        <button class="btn" type="button" id="export">Download JSON report</button>
+      </div>
+      <pre id="text"></pre>
+    </article>
+  </section>
+  <footer>OCTO AI · ARYAN SINGH STUDIO. Rule-based surface patterns only. Human writing can score high. Edited AI text can score low. Do not use this alone to accuse someone of using AI.</footer>
+</main>
+<script>
+const STOCK = ['delve','tapestry','landscape','realm','multifaceted','robust','seamless','leverage','utilize','utilise','paradigm','foster','moreover','furthermore','in conclusion','it is important to note','it is worth noting','in today\u2019s world','plays a crucial role','a wide range of','at the end of the day','needless to say','in the ever-evolving','cutting-edge','game-changer','unlock the potential','shed light on','navigate the complexities','in summary','to sum up','first and foremost','not only that','serves as a testament','pivotal role','underscore','holistic approach','additionally','consequently','thus','hence','ultimately','in essence','delving into'];
+const OPENERS = ['Moreover','Furthermore','Additionally','Consequently','In conclusion','In summary','Therefore','Thus'];
+const words = text => (String(text||'').match(/\b[\p{L}\p{N}_\u2019'-]+\b/gu)||[]).length;
+const sentences = text => (String(text||'').match(/[^.!?]+[.!?]+|[^.!?]+$/g)||[]).map(s=>s.trim()).filter(Boolean);
+const clamp = (x,a,b) => Math.max(a, Math.min(b, x));
+function analyze(text) {
+  text = String(text||'');
+  const W = words(text), sents = sentences(text), S = sents.length;
+  if (W < 40) return { available:false, wordCount:W, sentenceCount:S, note:'Need at least 40 words.' };
+  const lower = text.toLowerCase();
+  const hits = STOCK.filter(p => lower.includes(p));
+  const lens = sents.map(words), mean = W/(S||1);
+  const sd = Math.sqrt(lens.reduce((a,b)=>a+(b-mean)**2,0)/(S||1));
+  const cv = mean ? sd/mean : 0;
+  const components = {
+    stockPhrases: Math.min(45, 900*hits.length/W),
+    evenSentenceLength: S>=4 ? 25*clamp((.55-cv)/.55,0,1) : 0,
+    noContractions: W>=60 && !/\b\w+['\u2019](t|re|ve|ll|d|m|s)\b/i.test(text) ? 10 : 0,
+    emDashes: Math.min(10, 4*(text.match(/—/g)||[]).length),
+    formalOpeners: Math.min(10, 4*sents.filter(s => OPENERS.some(o => new RegExp('^'+o+'\\b','i').test(s))).length)
+  };
+  const score = clamp(Math.round(Object.values(components).reduce((a,b)=>a+b,0)),0,100);
+  return {
+    available:true, score, wordCount:W, sentenceCount:S, components, matches:hits,
+    label: score<30?'Few selected surface patterns':score<60?'Mixed surface-pattern signals':'Several selected surface patterns',
+    warning:'Rule-based surface-pattern score only. This is not a validated probability of AI authorship.'
+  };
+}
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, c => ({'&':'&','<':'<','>':'>','"':'"',"'":'&#39;'}[c]));
+}
+function highlight(text, hits) {
+  let html = escapeHtml(text);
+  for (const hit of hits) {
+    const safe = hit.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    html = html.replace(new RegExp(safe, 'gi'), m => '<mark>'+m+'</mark>');
+  }
+  return html;
+}
+function sectionsOf(text) {
+  return text.split(/\n{2,}/).map(s => s.trim()).filter(s => words(s) >= 40).slice(0, 8);
+}
+let last = null;
+function render(name, text) {
+  const report = analyze(text);
+  last = { name, text, report, at: new Date().toISOString() };
+  const box = document.querySelector('#report');
+  if (!report.available) {
+    box.hidden = false;
+    document.querySelector('#score').textContent = '—';
+    document.querySelector('#label').textContent = report.note;
+    document.querySelector('#meta').textContent = report.wordCount+' words';
+    document.querySelector('#signals').innerHTML = '';
+    document.querySelector('#warning').textContent = '';
+    document.querySelector('#sections').innerHTML = '';
+    document.querySelector('#text').innerHTML = escapeHtml(text);
+    return;
+  }
+  box.hidden = false;
+  document.querySelector('#score').textContent = report.score;
+  document.querySelector('#label').textContent = report.label;
+  document.querySelector('#meta').textContent = report.wordCount.toLocaleString()+' words · '+report.sentenceCount+' sentences';
+  document.querySelector('#warning').textContent = report.warning;
+  const labels = { stockPhrases:'Stock phrases', evenSentenceLength:'Even sentence length', noContractions:'No contractions', emDashes:'Em dashes', formalOpeners:'Formal openers' };
+  document.querySelector('#signals').innerHTML = Object.entries(report.components).map(([k,v]) =>
+    '<p>'+labels[k]+' <strong>'+Math.round(v)+'</strong></p><div class="bar"><span style="width:'+(v/45*100)+'%"></span></div>'
+  ).join('') + (report.matches.length ? '<p>Matches: '+report.matches.map(escapeHtml).join(', ')+'</p>' : '<p>No stock phrases found.</p>');
+  document.querySelector('#sections').innerHTML = sectionsOf(text).map((part, i) => {
+    const r = analyze(part);
+    return '<article class="card"><p class="muted">Section '+(i+1)+'</p><strong>'+r.score+'</strong><p>'+escapeHtml(part.slice(0,140))+'</p></article>';
+  }).join('');
+  document.querySelector('#text').innerHTML = highlight(text.slice(0, 20000), report.matches);
+}
+async function readFile(file) {
+  if (file.size > 20*1024*1024) throw Error('Choose a file of 20 MB or less.');
+  const name = file.name.toLowerCase();
+  if (name.endsWith('.txt')) return file.text();
+  if (name.endsWith('.docx')) {
+    const mammoth = await import('../../app/vendor/mammoth.js').catch(() => null);
+    if (!mammoth?.extractRawText) throw Error('Word reader is not available from this page. Open the live studio for DOCX, or paste text.');
+    return (await mammoth.extractRawText({ arrayBuffer: await file.arrayBuffer() })).value;
+  }
+  if (name.endsWith('.pdf')) {
+    const pdfjs = await import('../../app/vendor/pdfjs/pdf.mjs');
+    pdfjs.GlobalWorkerOptions.workerSrc = new URL('../../app/vendor/pdfjs/pdf.worker.mjs', import.meta.url).href;
+    const task = pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()), isEvalSupported:false });
+    const pdf = await task.promise;
+    if (pdf.numPages > 200) throw Error('Split this PDF to 200 pages or fewer.');
+    const pages = [];
+    for (let i = 1; i <= pdf.numPages; i++) {
+      const page = await pdf.getPage(i);
+      const items = (await page.getTextContent()).items;
+      pages.push(items.map(item => item.str).join(' '));
+    }
+    const text = pages.join('\n\n').trim();
+    if (!text) throw Error('This PDF has no selectable text. Scanned pages need OCR first.');
+    return text;
+  }
+  throw Error('Choose a PDF, DOCX, or TXT file.');
+}
+const status = document.querySelector('#status');
+async function handle(file) {
+  status.textContent = 'Reading '+file.name+'...';
+  try {
+    const text = (await readFile(file)).slice(0, 150000);
+    status.textContent = file.name+' read on this device.';
+    render(file.name, text);
+  } catch (error) {
+    status.textContent = error.message || 'Could not read this file.';
+  }
+}
+document.querySelector('#file').onchange = e => { if (e.target.files[0]) handle(e.target.files[0]); };
+const drop = document.querySelector('#drop');
+drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); };
+drop.ondragleave = () => drop.classList.remove('over');
+drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); if (e.dataTransfer.files[0]) handle(e.dataTransfer.files[0]); };
+document.querySelector('#sample').onclick = () => {
+  const sample = 'In today\u2019s world, it is important to note that artificial intelligence plays a crucial role in a wide range of academic tasks. Moreover, institutions can leverage a robust and seamless framework to unlock the potential of digital learning. Furthermore, this holistic approach serves as a testament to a paradigm that can foster meaningful outcomes. Additionally, it is worth noting that a game-changer of this kind can shed light on the ever-evolving landscape of education. In conclusion, these tools underscore a pivotal role in modern practice.';
+  status.textContent = 'Sample loaded. No file was uploaded.';
+  render('sample.txt', sample);
+};
+document.querySelector('#export').onclick = () => {
+  if (!last) return;
+  const blob = new Blob([JSON.stringify(last, null, 2)], { type:'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'octo-pattern-report.json'; a.click();
+  URL.revokeObjectURL(url);
+};
+</script>
+</body>
+</html>

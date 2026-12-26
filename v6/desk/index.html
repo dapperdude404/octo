@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>OCTO Document Desk</title>
+<meta name="description" content="One local report for a PDF, Word, or text file: surface patterns, grammar, clarity, and similarity against files you supply." />
+<style>
+:root { color-scheme: dark; --ink:#0c100d; --panel:#141a16; --line:#2b342c; --fg:#f3ecdf; --muted:#a39b8c; --copper:#e08a45; --ink-on:#2a1608; }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--ink); color:var(--fg); font:16px/1.5 system-ui,sans-serif; }
+main { max-width:78rem; margin:0 auto; padding:1.4rem 1.1rem 4rem; }
+header { display:flex; justify-content:space-between; gap:1rem; align-items:flex-end; flex-wrap:wrap; }
+.kicker { color:var(--copper); letter-spacing:.14em; text-transform:uppercase; font-size:.75rem; margin:0; }
+h1 { font-family:Georgia,serif; font-size:clamp(2.1rem,5vw,3.3rem); line-height:.95; margin:.3rem 0; }
+h2 { font-family:Georgia,serif; font-size:1.4rem; margin:.2rem 0 .5rem; }
+.muted { color:var(--muted); }
+.grid { display:grid; gap:.8rem; margin-top:1rem; }
+.card, .drop { background:var(--panel); border:1px solid var(--line); border-radius:.75rem; padding:1rem; }
+.btn { min-height:2.6rem; border:1px solid var(--line); background:transparent; color:var(--fg); border-radius:.55rem; padding:0 .9rem; font:inherit; cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; }
+.btn.solid { background:var(--copper); color:var(--ink-on); border-color:var(--copper); font-weight:650; }
+.row { display:flex; gap:.6rem; flex-wrap:wrap; align-items:center; margin-top:.7rem; }
+.score { font-family:Georgia,serif; font-size:3.4rem; line-height:1; margin:.2rem 0; }
+pre, textarea { white-space:pre-wrap; font:inherit; }
+textarea { width:100%; min-height:7rem; background:#0f140f; color:var(--fg); border:1px solid var(--line); border-radius:.5rem; padding:.7rem; }
+footer { margin-top:2rem; color:var(--muted); font-size:.85rem; }
+@media (min-width:900px) { .grid.two { grid-template-columns:1fr 1fr; } .grid.three { grid-template-columns:repeat(3,1fr); } }
+@media print { body { background:#fff; color:#111; } .btn, header a, footer { display:none; } .card { border-color:#ccc; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <p class="kicker">ARYAN SINGH STUDIO · OCTO</p>
+      <h1>Document desk</h1>
+      <p class="muted">One local report: surface patterns, grammar, clarity, and similarity against files you supply. Nothing here is a web scan or a proof of AI authorship.</p>
+    </div>
+    <a class="btn" href="../index.html">Back to workstation</a>
+  </header>
+
+  <section class="drop">
+    <strong>Submission</strong>
+    <p class="muted">PDF, DOCX, or TXT. Selectable text is read on this device. Scanned PDFs can use optional OCR, which downloads an engine on first use.</p>
+    <input id="file" type="file" accept=".pdf,.docx,.txt" />
+    <label class="row"><input id="ocr" type="checkbox" /> Allow OCR for scanned PDFs</label>
+    <div class="row">
+      <button class="btn solid" type="button" id="run">Build report</button>
+      <button class="btn" type="button" id="sample">Try a sample</button>
+      <span class="muted" id="status">No file yet.</span>
+    </div>
+  </section>
+
+  <section class="card" style="margin-top:.8rem">
+    <strong>Optional references</strong>
+    <p class="muted">Up to 10 files. Used only for local overlap. Leave empty to skip similarity.</p>
+    <input id="refs" type="file" accept=".pdf,.docx,.txt" multiple />
+  </section>
+
+  <section id="report" hidden>
+    <div class="grid three">
+      <article class="card"><p class="muted">Pattern score</p><p class="score" id="score">—</p><p id="label"></p></article>
+      <article class="card"><p class="muted">Grammar notes</p><p class="score" id="issues">0</p><p id="issue-note"></p></article>
+      <article class="card"><p class="muted">Local overlap</p><p class="score" id="overlap">—</p><p id="overlap-note"></p></article>
+    </div>
+    <div class="grid two" style="margin-top:.8rem">
+      <article class="card"><h2>Signals</h2><div id="signals"></div></article>
+      <article class="card"><h2>Grammar</h2><div id="grammar"></div></article>
+    </div>
+    <article class="card" style="margin-top:.8rem">
+      <h2>Clarity pass</h2>
+      <p class="muted">Rule replacements only. Review before using.</p>
+      <textarea id="clear" readonly></textarea>
+    </div>
+    <article class="card" style="margin-top:.8rem">
+      <div class="row" style="justify-content:space-between"><h2 style="margin:0">Extracted text</h2><button class="btn" type="button" id="print">Print report</button></div>
+      <pre id="text"></pre>
+    </article>
+  </section>
+  <footer>OCTO AI · ARYAN SINGH STUDIO. Pattern scores are not authorship proof. Overlap is only against files you supplied. OCR, if used, downloads a language model on first run.</footer>
+</main>
+<script>
+const STOCK = ['delve','tapestry','landscape','realm','multifaceted','robust','seamless','leverage','utilize','utilise','paradigm','foster','moreover','furthermore','in conclusion','it is important to note','it is worth noting','in today\u2019s world','plays a crucial role','a wide range of','at the end of the day','needless to say','in the ever-evolving','cutting-edge','game-changer','unlock the potential','shed light on','navigate the complexities','in summary','to sum up','first and foremost','not only that','serves as a testament','pivotal role','underscore','holistic approach','additionally','consequently','thus','hence','ultimately','in essence','delving into'];
+const OPENERS = ['Moreover','Furthermore','Additionally','Consequently','In conclusion','In summary','Therefore','Thus'];
+const words = text => (String(text||'').match(/\b[\p{L}\p{N}_\u2019'-]+\b/gu)||[]).length;
+const sentences = text => (String(text||'').match(/[^.!?]+[.!?]+|[^.!?]+$/g)||[]).map(s=>s.trim()).filter(Boolean);
+const clamp = (x,a,b) => Math.max(a, Math.min(b, x));
+function escapeHtml(value){ return String(value).replace(/[&<>"']/g, c => ({'&':'&','<':'<','>':'>','"':'"',"'":'&#39;'}[c])); }
+function analyze(text) {
+  text = String(text||'');
+  const W = words(text), sents = sentences(text), S = sents.length;
+  if (W < 40) return { available:false, wordCount:W, note:'Need at least 40 words.' };
+  const lower = text.toLowerCase();
+  const hits = STOCK.filter(p => lower.includes(p));
+  const lens = sents.map(words), mean = W/(S||1);
+  const sd = Math.sqrt(lens.reduce((a,b)=>a+(b-mean)**2,0)/(S||1));
+  const cv = mean ? sd/mean : 0;
+  const components = {
+    stockPhrases: Math.min(45, 900*hits.length/W),
+    evenSentenceLength: S>=4 ? 25*clamp((.55-cv)/.55,0,1) : 0,
+    noContractions: W>=60 && !/\b\w+['\u2019](t|re|ve|ll|d|m|s)\b/i.test(text) ? 10 : 0,
+    emDashes: Math.min(10, 4*(text.match(/—/g)||[]).length),
+    formalOpeners: Math.min(10, 4*sents.filter(s => OPENERS.some(o => new RegExp('^'+o+'\\b','i').test(s))).length)
+  };
+  const score = clamp(Math.round(Object.values(components).reduce((a,b)=>a+b,0)),0,100);
+  return { available:true, score, wordCount:W, sentenceCount:S, components, matches:hits,
+    label: score<30?'Few selected surface patterns':score<60?'Mixed surface-pattern signals':'Several selected surface patterns' };
+}
+function grammar(text) {
+  const issues = [];
+  for (const m of String(text||'').matchAll(/\b([\p{L}]+)[ \t]+\1\b/giu)) issues.push('Repeated word: '+m[0]);
+  for (const m of String(text||'').matchAll(/[ \t]+[,;!?]/g)) issues.push('Space before punctuation');
+  for (const m of String(text||'').matchAll(/\bi\b/g)) issues.push('Lowercase i');
+  return issues.slice(0,12);
+}
+function clarify(text) {
+  return String(text||'')
+    .replace(/\butili[sz]e\b/gi,'use').replace(/\bleverage\b/gi,'use')
+    .replace(/\bin order to\b/gi,'to').replace(/\bdue to the fact that\b/gi,'because')
+    .replace(/\bat this point in time\b/gi,'now').replace(/\bwith regard to\b/gi,'about')
+    .replace(/\bin the event that\b/gi,'if').replace(/\ba large number of\b/gi,'many')
+    .replace(/\bhas the ability to\b/gi,'can').replace(/[ \t]{2,}/g,' ').trim();
+}
+function overlap(text, refs) {
+  if (!refs.length) return { percent:null, note:'No references supplied.' };
+  const norm = s => String(s||'').toLowerCase().replace(/\s+/g,' ').trim();
+  const parts = sentences(text).map(norm).filter(s => s.length >= 25);
+  if (!parts.length) return { percent:0, note:'No sentences long enough to compare.' };
+  let hits = 0;
+  const refText = refs.map(r => norm(r.text)).join(' ');
+  for (const part of parts) if (refText.includes(part)) hits++;
+  return { percent: Math.round(100*hits/parts.length), note: hits+' of '+parts.length+' sentences found in supplied references.' };
+}
+async function readSelectable(file) {
+  const name = file.name.toLowerCase();
+  if (name.endsWith('.txt')) return file.text();
+  if (name.endsWith('.docx')) {
+    const mammoth = await import('../../app/vendor/mammoth.js');
+    return (await mammoth.extractRawText({ arrayBuffer: await file.arrayBuffer() })).value || '';
+  }
+  if (name.endsWith('.pdf')) {
+    const pdfjs = await import('../../app/vendor/pdfjs/pdf.mjs');
+    pdfjs.GlobalWorkerOptions.workerSrc = new URL('../../app/vendor/pdfjs/pdf.worker.mjs', import.meta.url).href;
+    const task = pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()), isEvalSupported:false });
+    const pdf = await task.promise;
+    if (pdf.numPages > 40) throw Error('OCR and desk review are limited to 40 pages.');
+    const pages = [];
+    for (let i = 1; i <= pdf.numPages; i++) {
+      const page = await pdf.getPage(i);
+      pages.push((await page.getTextContent()).items.map(item => item.str).join(' '));
+    }
+    return pages.join('\n\n').trim();
+  }
+  throw Error('Choose a PDF, DOCX, or TXT file.');
+}
+async function ocrPdf(file) {
+  const pdfjs = await import('../../app/vendor/pdfjs/pdf.mjs');
+  pdfjs.GlobalWorkerOptions.workerSrc = new URL('../../app/vendor/pdfjs/pdf.worker.mjs', import.meta.url).href;
+  const { createWorker } = await import('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.esm.min.js');
+  const worker = await createWorker('eng');
+  const task = pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()), isEvalSupported:false });
+  const pdf = await task.promise;
+  const pages = [];
+  const limit = Math.min(pdf.numPages, 8);
+  for (let i = 1; i <= limit; i++) {
+    const page = await pdf.getPage(i);
+    const view = await page.getViewport({ scale: 1.4 });
+    const canvas = document.createElement('canvas');
+    canvas.width = view.width; canvas.height = view.height;
+    await page.render({ canvasContext: canvas.getContext('2d'), viewport: view }).promise;
+    const result = await worker.recognize(canvas);
+    pages.push(result.data.text || '');
+  }
+  await worker.terminate();
+  if (pdf.numPages > limit) pages.push('[OCR stopped at 8 pages.]');
+  return pages.join('\n\n').trim();
+}
+function render(name, text, refs) {
+  const report = analyze(text);
+  const notes = grammar(text);
+  const sim = overlap(text, refs);
+  document.querySelector('#report').hidden = false;
+  document.querySelector('#score').textContent = report.available ? report.score : '—';
+  document.querySelector('#label').textContent = report.available ? report.label : report.note;
+  document.querySelector('#issues').textContent = notes.length;
+  document.querySelector('#issue-note').textContent = notes.length ? 'Selected mechanical notes.' : 'No selected issues.';
+  document.querySelector('#overlap').textContent = sim.percent === null ? '—' : sim.percent+'%';
+  document.querySelector('#overlap-note').textContent = sim.note;
+  const labels = { stockPhrases:'Stock phrases', evenSentenceLength:'Even sentence length', noContractions:'No contractions', emDashes:'Em dashes', formalOpeners:'Formal openers' };
+  document.querySelector('#signals').innerHTML = report.available
+    ? Object.entries(report.components).map(([k,v]) => '<p>'+labels[k]+' <strong>'+Math.round(v)+'</strong></p>').join('')
+    : '<p>Not enough text.</p>';
+  document.querySelector('#grammar').innerHTML = notes.length ? notes.map(n => '<p>'+escapeHtml(n)+'</p>').join('') : '<p>No selected issues.</p>';
+  document.querySelector('#clear').value = clarify(text);
+  document.querySelector('#text').textContent = text.slice(0, 20000);
+}
+const status = document.querySelector('#status');
+document.querySelector('#run').onclick = async () => {
+  const file = document.querySelector('#file').files[0];
+  if (!file) { status.textContent = 'Choose a submission first.'; return; }
+  if (file.size > 20*1024*1024) { status.textContent = 'Choose a file of 20 MB or less.'; return; }
+  status.textContent = 'Reading '+file.name+'...';
+  try {
+    let text = await readSelectable(file);
+    if (!text && document.querySelector('#ocr').checked && file.name.toLowerCase().endsWith('.pdf')) {
+      status.textContent = 'No selectable text. Running OCR. The engine downloads on first use.';
+      text = await ocrPdf(file);
+    }
+    if (!text) throw Error('No text found. For a scanned PDF, turn on OCR.');
+    const refs = [];
+    for (const ref of [...document.querySelector('#refs').files].slice(0,10)) {
+      refs.push({ name: ref.name, text: await readSelectable(ref) });
+    }
+    status.textContent = file.name+' reviewed on this device.';
+    render(file.name, text.slice(0,150000), refs);
+  } catch (error) {
+    status.textContent = error.message || 'Could not review this file.';
+  }
+};
+document.querySelector('#sample').onclick = () => {
+  const sample = 'In today\u2019s world, it is important to note that artificial intelligence plays a crucial role in a wide range of academic tasks. Moreover, institutions can leverage a robust and seamless framework to unlock the potential of digital learning. Furthermore, this holistic approach serves as a testament to a paradigm that can foster meaningful outcomes.';
+  status.textContent = 'Sample loaded. No file was uploaded.';
+  render('sample.txt', sample, []);
+};
+document.querySelector('#print').onclick = () => window.print();
+</script>
+</body>
+</html>

@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>OCTO Local Similarity Review</title>
+<meta name="description" content="Compare a PDF, Word, or text submission against reference files on this device. Not a Turnitin or web plagiarism scan." />
+<style>
+:root { color-scheme: dark; --ink:#0c100d; --panel:#141a16; --line:#2b342c; --fg:#f3ecdf; --muted:#a39b8c; --copper:#e08a45; --ink-on:#2a1608; }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--ink); color:var(--fg); font:16px/1.5 system-ui,sans-serif; }
+main { max-width:76rem; margin:0 auto; padding:1.4rem 1.1rem 4rem; }
+header { display:flex; justify-content:space-between; gap:1rem; align-items:flex-end; flex-wrap:wrap; }
+.kicker { color:var(--copper); letter-spacing:.14em; text-transform:uppercase; font-size:.75rem; margin:0; }
+h1 { font-family:Georgia,serif; font-size:clamp(2.1rem,5vw,3.3rem); line-height:.95; margin:.3rem 0; }
+.muted { color:var(--muted); }
+.grid { display:grid; gap:.8rem; margin-top:1rem; }
+.card, .drop { background:var(--panel); border:1px solid var(--line); border-radius:.75rem; padding:1rem; }
+.drop.over { border-color:var(--copper); }
+.btn { min-height:2.6rem; border:1px solid var(--line); background:transparent; color:var(--fg); border-radius:.55rem; padding:0 .9rem; font:inherit; cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; }
+.btn.solid { background:var(--copper); color:var(--ink-on); border-color:var(--copper); font-weight:650; }
+.row { display:flex; gap:.6rem; flex-wrap:wrap; align-items:center; margin-top:.7rem; }
+.score { font-family:Georgia,serif; font-size:3.6rem; line-height:1; margin:.2rem 0; }
+mark { background:#5a3a1c; color:var(--fg); border-radius:.2rem; padding:0 .15rem; }
+pre { white-space:pre-wrap; font:inherit; max-height:20rem; overflow:auto; }
+footer { margin-top:2rem; color:var(--muted); font-size:.85rem; }
+@media (min-width:860px) { .grid.two { grid-template-columns:1fr 1fr; } .grid.three { grid-template-columns:16rem 1fr 1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <p class="kicker">ARYAN SINGH STUDIO · OCTO</p>
+      <h1>Local similarity review</h1>
+      <p class="muted">Compare a submission against reference files you provide. Exact and near-duplicate passages only. No web, journal, or Turnitin corpus is searched.</p>
+    </div>
+    <a class="btn" href="../index.html">Back to workstation</a>
+  </header>
+
+  <div class="grid two">
+    <section class="drop" id="sub-drop">
+      <strong>Submission</strong>
+      <p class="muted">PDF, DOCX, or TXT. Selectable text only. 20 MB, 200 pages.</p>
+      <input id="submission" type="file" accept=".pdf,.docx,.txt" />
+      <p class="muted" id="sub-status">No submission yet.</p>
+    </section>
+    <section class="drop" id="ref-drop">
+      <strong>Reference files</strong>
+      <p class="muted">Up to 20 files to compare against. These are the only sources checked.</p>
+      <input id="references" type="file" accept=".pdf,.docx,.txt" multiple />
+      <p class="muted" id="ref-status">No references yet.</p>
+    </section>
+  </div>
+  <div class="row">
+    <button class="btn solid" type="button" id="run">Compare</button>
+    <button class="btn" type="button" id="sample">Try a sample</button>
+    <span class="muted" id="status">Waiting for files.</span>
+  </div>
+
+  <section id="report" hidden>
+    <div class="grid three">
+      <article class="card"><p class="muted">Local overlap</p><p class="score" id="score">0%</p><p id="label"></p></article>
+      <article class="card"><h2>Against references</h2><div id="refs"></div></article>
+      <article class="card"><h2>Limits</h2><p class="muted">Exact and 5-word window matching. Paraphrases can be missed. This is not a plagiarism verdict.</p></article>
+    </div>
+    <article class="card" style="margin-top:.8rem">
+      <div class="row" style="justify-content:space-between"><h2 style="margin:0">Matched passages</h2><button class="btn" type="button" id="export">Download JSON</button></div>
+      <div id="matches"></div>
+    </article>
+    <article class="card" style="margin-top:.8rem"><h2>Submission</h2><pre id="text"></pre></article>
+  </section>
+  <footer>OCTO AI · ARYAN SINGH STUDIO. Local review only. Do not treat overlap with a reference you supplied as a web plagiarism percentage.</footer>
+</main>
+<script>
+const normalize = s => String(s||'').normalize('NFKC').toLowerCase().replace(/\s+/g,' ').trim();
+const sentences = s => String(s||'').split(/(?<=[.!?])\s+|\n+/u).map(x=>x.trim()).filter(x=>x.length>=25);
+const words = s => (String(s||'').match(/\b[\p{L}\p{N}_\u2019'-]+\b/gu)||[]).map(w=>w.toLowerCase());
+function escapeHtml(value){ return String(value).replace(/[&<>"']/g, c => ({'&':'&','<':'<','>':'>','"':'"',"'":'&#39;'}[c])); }
+function shingles(text){
+  const w = words(text);
+  const set = new Set();
+  for (let i = 0; i + 5 <= w.length; i++) set.add(w.slice(i, i+5).join(' '));
+  return set;
+}
+function review(text, refs){
+  const passages = sentences(text);
+  const seen = new Map();
+  const matches = [];
+  const refSets = refs.map((ref, index) => ({
+    name: ref.name,
+    sentences: new Set(sentences(ref.text).map(normalize)),
+    shingles: shingles(ref.text)
+  }));
+  const subShingles = shingles(text);
+  for (const passage of passages) {
+    const key = normalize(passage);
+    if (seen.has(key)) matches.push({ type:'within_document', passage, first: seen.get(key) });
+    else seen.set(key, seen.size);
+    refSets.forEach((ref, index) => {
+      if (ref.sentences.has(key)) matches.push({ type:'exact', passage, reference: ref.name, index });
+    });
+  }
+  const near = [];
+  refSets.forEach((ref, index) => {
+    if (!ref.shingles.size || !subShingles.size) return;
+    let shared = 0;
+    for (const item of subShingles) if (ref.shingles.has(item)) shared++;
+    const overlap = Math.round(100 * shared / subShingles.size);
+    near.push({ name: ref.name, overlap, shared, total: subShingles.size });
+  });
+  const exactWords = matches.filter(m => m.type==='exact').reduce((sum, m) => sum + words(m.passage).length, 0);
+  const subWords = Math.max(1, words(text).length);
+  const exactOverlap = Math.round(100 * Math.min(subWords, exactWords) / subWords);
+  return {
+    status:'LOCAL_ONLY', externalDatabaseChecked:false, turnitinScan:false,
+    exactOverlap, near, matches: matches.slice(0, 80),
+    limitations:[
+      'Exact normalized sentence matching and 5-word window overlap only.',
+      'No web, journal, student-paper, or Turnitin corpus was queried.',
+      'Overlap is against the files you supplied. It is not a plagiarism percentage.'
+    ]
+  };
+}
+async function readFile(file){
+  if (file.size > 20*1024*1024) throw Error(file.name+' is over 20 MB.');
+  const name = file.name.toLowerCase();
+  if (name.endsWith('.txt')) return (await file.text()).slice(0,150000);
+  if (name.endsWith('.docx')) {
+    const mammoth = await import('../../app/vendor/mammoth.js');
+    return ((await mammoth.extractRawText({ arrayBuffer: await file.arrayBuffer() })).value || '').slice(0,150000);
+  }
+  if (name.endsWith('.pdf')) {
+    const pdfjs = await import('../../app/vendor/pdfjs/pdf.mjs');
+    pdfjs.GlobalWorkerOptions.workerSrc = new URL('../../app/vendor/pdfjs/pdf.worker.mjs', import.meta.url).href;
+    const task = pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()), isEvalSupported:false });
+    const pdf = await task.promise;
+    if (pdf.numPages > 200) throw Error(file.name+' has more than 200 pages.');
+    const pages = [];
+    for (let i = 1; i <= pdf.numPages; i++) {
+      const page = await pdf.getPage(i);
+      pages.push((await page.getTextContent()).items.map(item => item.str).join(' '));
+    }
+    const text = pages.join('\n\n').trim();
+    if (!text) throw Error(file.name+' has no selectable text.');
+    return text.slice(0,150000);
+  }
+  throw Error(file.name+' is not a PDF, DOCX, or TXT file.');
+}
+let last = null;
+function render(name, text, refs){
+  const report = review(text, refs);
+  last = { name, report, at: new Date().toISOString() };
+  document.querySelector('#report').hidden = false;
+  document.querySelector('#score').textContent = report.exactOverlap+'%';
+  document.querySelector('#label').textContent = 'Exact sentence overlap with supplied references';
+  document.querySelector('#refs').innerHTML = report.near.length
+    ? report.near.map(r => '<p><strong>'+escapeHtml(r.name)+'</strong><br>'+r.overlap+'% of 5-word windows shared</p>').join('')
+    : '<p>No references compared.</p>';
+  document.querySelector('#matches').innerHTML = report.matches.length
+    ? report.matches.map(m => '<p><strong>'+(m.type==='exact'?'Exact · '+escapeHtml(m.reference):'Repeated inside submission')+'</strong><br>'+escapeHtml(m.passage)+'</p>').join('')
+    : '<p>No exact sentence matches.</p>';
+  const exact = report.matches.filter(m => m.type==='exact').map(m => m.passage);
+  let html = escapeHtml(text.slice(0,20000));
+  for (const passage of exact) html = html.replace(escapeHtml(passage), '<mark>'+escapeHtml(passage)+'</mark>');
+  document.querySelector('#text').innerHTML = html;
+}
+const status = document.querySelector('#status');
+document.querySelector('#run').onclick = async () => {
+  const sub = document.querySelector('#submission').files[0];
+  const refs = [...document.querySelector('#references').files].slice(0,20);
+  if (!sub) { status.textContent = 'Choose a submission first.'; return; }
+  status.textContent = 'Reading files on this device...';
+  try {
+    const text = await readFile(sub);
+    const loaded = [];
+    for (const file of refs) loaded.push({ name: file.name, text: await readFile(file) });
+    status.textContent = 'Compared locally. No external database was used.';
+    render(sub.name, text, loaded);
+  } catch (error) {
+    status.textContent = error.message || 'Could not compare these files.';
+  }
+};
+document.querySelector('#sample').onclick = () => {
+  const source = 'Local models can run on a laptop when the model file fits in memory. A 7 billion parameter model at 4-bit usually needs about 6 gigabytes. DeepSeek V4.1 Flash does not fit an ordinary laptop.';
+  const copy = source + ' A separate paragraph about privacy is not copied.';
+  status.textContent = 'Sample loaded. No files were uploaded.';
+  render('submission.txt', copy, [{ name:'reference.txt', text: source }]);
+};
+document.querySelector('#export').onclick = () => {
+  if (!last) return;
+  const blob = new Blob([JSON.stringify(last, null, 2)], { type:'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = 'octo-similarity-report.json'; a.click();
+  URL.revokeObjectURL(url);
+};
+</script>
+</body>
+</html>

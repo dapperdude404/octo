@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>OCTO AI · V6 workstation</title>
+<meta name="description" content="OCTO AI V6 workstation preview by ARYAN SINGH STUDIO. Document desk, pattern report, local similarity review, and a local vault." />
+<style>
+:root { color-scheme: dark; --ink:#0c100d; --panel:#141a16; --line:#2b342c; --fg:#f3ecdf; --muted:#a39b8c; --copper:#e08a45; --ink-on:#2a1608; --good:#9dcc8a; --warn:#e0b15a; }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--ink); color:var(--fg); font:16px/1.5 system-ui,sans-serif; }
+a { color:inherit; }
+.app { display:grid; min-height:100vh; }
+nav { background:var(--panel); border-right:1px solid var(--line); padding:1rem; }
+.mark { display:flex; align-items:center; gap:.6rem; font-weight:700; }
+.mark svg { width:1.6rem; height:1.6rem; color:var(--copper); }
+.kicker { color:var(--copper); letter-spacing:.12em; text-transform:uppercase; font-size:.72rem; margin:.2rem 0 1rem 2.2rem; }
+.tabs { display:flex; flex-direction:column; gap:.3rem; }
+.tab, .btn { min-height:2.6rem; border:1px solid var(--line); background:transparent; color:var(--fg); border-radius:.55rem; padding:0 .8rem; font:inherit; cursor:pointer; text-align:left; text-decoration:none; display:inline-flex; align-items:center; }
+.tab[aria-pressed="true"], .btn.solid { background:var(--copper); color:var(--ink-on); border-color:var(--copper); font-weight:650; }
+main { padding:1.2rem 1.1rem 3rem; }
+.view { display:none; max-width:58rem; }
+.view.on { display:block; }
+h1 { font-family:Georgia,serif; font-size:clamp(2.2rem,5vw,3.6rem); line-height:1; margin:.2rem 0 .6rem; }
+h2 { font-family:Georgia,serif; font-size:1.6rem; margin:0 0 .4rem; }
+.muted { color:var(--muted); }
+.grid { display:grid; gap:.7rem; margin-top:1rem; }
+.card { background:var(--panel); border:1px solid var(--line); border-radius:.7rem; padding:1rem; }
+.row { display:flex; gap:.6rem; flex-wrap:wrap; align-items:center; }
+textarea, input[type=text], input[type=search] { width:100%; background:#0f140f; color:var(--fg); border:1px solid var(--line); border-radius:.5rem; padding:.7rem; font:inherit; }
+textarea { min-height:11rem; resize:vertical; }
+.score { font-size:2.4rem; font-family:Georgia,serif; }
+.badge { border:1px solid var(--line); border-radius:99px; padding:.15rem .55rem; font-size:.78rem; color:var(--muted); }
+.badge.live { color:var(--good); border-color:#355; }
+.badge.exp { color:var(--warn); }
+footer { margin-top:2rem; color:var(--muted); font-size:.85rem; }
+@media (min-width:860px) {
+  .app { grid-template-columns:16rem 1fr; }
+  .grid.three { grid-template-columns:repeat(3,1fr); }
+  .grid.two { grid-template-columns:1.2fr .8fr; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <nav>
+    <div class="mark"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="3" fill="currentColor"/><g stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"><line x1="16" y1="9.5" x2="16" y2="3"/><line x1="20.6" y1="11.4" x2="25.3" y2="6.7"/><line x1="22.5" y1="16" x2="29" y2="16"/><line x1="20.6" y1="20.6" x2="25.3" y2="25.3"/><line x1="16" y1="22.5" x2="16" y2="29"/><line x1="11.4" y1="20.6" x2="6.7" y2="25.3"/><line x1="9.5" y1="16" x2="3" y2="16"/><line x1="11.4" y1="11.4" x2="6.7" y2="6.7"/></g></svg><span>OCTO AI</span></div>
+    <p class="kicker">ARYAN SINGH STUDIO</p>
+    <div class="tabs" role="group" aria-label="Workstation">
+      <button class="tab" type="button" data-view="home" aria-pressed="true">Overview</button>
+      <a class="tab" href="./desk/">Document desk</a>
+      <a class="tab" href="./detector/">Document report</a>
+      <a class="tab" href="./plagiarism/">Similarity review</a>
+      <button class="tab" type="button" data-view="write">Writing desk</button>
+      <button class="tab" type="button" data-view="vault">Neural Vault</button>
+      <button class="tab" type="button" data-view="hub">Model Hub</button>
+      <button class="tab" type="button" data-view="studio">Document studio</button>
+      <button class="tab" type="button" data-view="privacy">Privacy</button>
+    </div>
+  </nav>
+  <main>
+    <section class="view on" id="home">
+      <p class="badge exp">V6 preview · not the live release</p>
+      <h1>OCTO workstation</h1>
+      <p class="muted">The live product is still the document studio. The new working surface is the document desk.</p>
+      <div class="grid three">
+        <article class="card"><span class="badge exp">Experimental</span><h2>Document desk</h2><p>One report: pattern, grammar, clarity, local similarity, and optional OCR.</p><p><a href="./desk/">Open the desk</a></p></article>
+        <article class="card"><span class="badge exp">Experimental</span><h2>Similarity review</h2><p>Compare a submission against reference files. Local only. Not Turnitin.</p><p><a href="./plagiarism/">Open the review</a></p></article>
+        <article class="card"><span class="badge live">Live</span><h2>Document studio</h2><p>PDF, Word, writing tools, and face comparison already shipped.</p><p><a href="../app/">Open the live studio</a></p></article>
+      </div>
+    </section>
+
+    <section class="view" id="write">
+      <h1>Writing desk</h1>
+      <p class="muted">Rule-based checks only. A high score is not proof of AI authorship. For a file, use the document desk.</p>
+      <textarea id="draft" placeholder="Paste at least 40 words for a pattern check."></textarea>
+      <div class="row" style="margin-top:.7rem">
+        <button class="btn solid" type="button" id="analyze">Check pattern</button>
+        <button class="btn" type="button" id="clarify">Clarify wording</button>
+        <button class="btn" type="button" id="grammar">Grammar notes</button>
+        <a class="btn" href="./desk/">Open document desk</a>
+      </div>
+      <div class="grid two" style="margin-top:1rem">
+        <article class="card"><p class="muted">Pattern score</p><p class="score" id="score">—</p><p id="score-note" class="muted">Need 40 words.</p></article>
+        <article class="card"><h2>Notes</h2><div id="notes" class="muted">Nothing yet.</div></article>
+      </div>
+    </section>
+
+    <section class="view" id="vault">
+      <h1>Neural Vault</h1>
+      <p class="muted">Local notes only. They stay in this browser. Search is exact text, not semantic.</p>
+      <input id="vault-title" type="text" placeholder="Title" />
+      <textarea id="vault-body" placeholder="Note"></textarea>
+      <div class="row" style="margin:.7rem 0"><button class="btn solid" type="button" id="save-note">Save note</button><input id="vault-q" type="search" placeholder="Search notes" /></div>
+      <div id="notes-list"></div>
+    </section>
+
+    <section class="view" id="hub">
+      <h1>Model Hub</h1>
+      <p class="muted">No model is installed by this page. DeepSeek V4.1 Flash is about 510 GB and does not fit a laptop.</p>
+      <div class="grid three" id="probe"></div>
+      <article class="card" style="margin-top:.8rem"><h2>Practical next models</h2><p>1.5B–3B for a 16 GB laptop. 7B–8B if you have 32 GB RAM or an 8 GB GPU. Android stays on the existing LiteRT-LM plugin, under 3 GB.</p></article>
+    </section>
+
+    <section class="view" id="studio">
+      <h1>Document studio</h1>
+      <p class="muted">The shipped app is unchanged. Use it for PDF, Word, assistant, and face tools.</p>
+      <p class="row"><a class="btn solid" href="../app/">Open live studio</a><a class="btn" href="./desk/">Document desk</a><a class="btn" href="./plagiarism/">Similarity review</a></p>
+    </section>
+
+    <section class="view" id="privacy">
+      <h1>Privacy</h1>
+      <label class="row"><input id="local-only" type="checkbox" /> Local only — hide links that leave this device</label>
+      <p class="muted" id="privacy-copy">Local-only is off. The live studio can still use its own connected tools.</p>
+    </section>
+    <footer>OCTO AI · ARYAN SINGH STUDIO · dapperdude404. V6 preview. Live release remains the document studio.</footer>
+  </main>
+</div>
+<script>
+const STOCK = ['delve','tapestry','landscape','realm','multifaceted','robust','seamless','leverage','utilize','utilise','paradigm','foster','moreover','furthermore','in conclusion','it is important to note','it is worth noting','in today\u2019s world','plays a crucial role','a wide range of','at the end of the day','needless to say','in the ever-evolving','cutting-edge','game-changer','unlock the potential','shed light on','navigate the complexities','in summary','to sum up','first and foremost','not only that','serves as a testament','pivotal role','underscore','holistic approach','additionally','consequently','thus','hence','ultimately','in essence','delving into'];
+const OPENERS = ['Moreover','Furthermore','Additionally','Consequently','In conclusion','In summary','Therefore','Thus'];
+const words = text => (String(text||'').match(/\b[\p{L}\p{N}_\u2019'-]+\b/gu)||[]).length;
+const sentences = text => (String(text||'').match(/[^.!?]+[.!?]+|[^.!?]+$/g)||[]).map(s=>s.trim()).filter(Boolean);
+const clamp = (x,a,b) => Math.max(a, Math.min(b, x));
+function analyze(text) {
+  const W = words(text), sents = sentences(text), S = sents.length;
+  if (W < 40) return { ok:false, W, note:'Enter at least 40 words.' };
+  const lower = text.toLowerCase();
+  const hits = STOCK.filter(p => lower.includes(p));
+  const lens = sents.map(words), mean = W/(S||1);
+  const sd = Math.sqrt(lens.reduce((a,b)=>a+(b-mean)**2,0)/(S||1));
+  const cv = mean ? sd/mean : 0;
+  const score = Math.round(clamp(
+    Math.min(45, 900*hits.length/W) +
+    (S>=4 ? 25*clamp((.55-cv)/.55,0,1) : 0) +
+    (W>=60 && !/\b\w+['\u2019](t|re|ve|ll|d|m|s)\b/i.test(text) ? 10 : 0) +
+    Math.min(10, 4*(text.match(/—/g)||[]).length) +
+    Math.min(10, 4*sents.filter(s => OPENERS.some(o => new RegExp('^'+o+'\\b','i').test(s))).length)
+  ,0,100));
+  return { ok:true, score, W, hits, note: score<30?'Few selected patterns':score<60?'Mixed signals':'Several selected patterns' };
+}
+function clarify(text) {
+  return String(text||'')
+    .replace(/\butili[sz]e\b/gi,'use').replace(/\bleverage\b/gi,'use')
+    .replace(/\bin order to\b/gi,'to').replace(/\bdue to the fact that\b/gi,'because')
+    .replace(/\bat this point in time\b/gi,'now').replace(/\bwith regard to\b/gi,'about')
+    .replace(/\bin the event that\b/gi,'if').replace(/\ba large number of\b/gi,'many')
+    .replace(/\bhas the ability to\b/gi,'can').replace(/[ \t]{2,}/g,' ').trim();
+}
+function grammar(text) {
+  const issues = [];
+  for (const m of text.matchAll(/\b([\p{L}]+)[ \t]+\1\b/giu)) issues.push('Repeated word: '+m[0]);
+  for (const m of text.matchAll(/[ \t]+[,;!?]/g)) issues.push('Space before punctuation');
+  for (const m of text.matchAll(/\bi\b/g)) issues.push('Lowercase i');
+  return issues.slice(0,8);
+}
+const draft = document.querySelector('#draft');
+const scoreEl = document.querySelector('#score');
+const noteEl = document.querySelector('#score-note');
+const notes = document.querySelector('#notes');
+function show(view) {
+  document.querySelectorAll('.view').forEach(el => el.classList.toggle('on', el.id===view));
+  document.querySelectorAll('.tab[data-view]').forEach(el => el.setAttribute('aria-pressed', String(el.dataset.view===view)));
+}
+document.querySelectorAll('.tab[data-view]').forEach(btn => btn.addEventListener('click', () => show(btn.dataset.view)));
+document.querySelector('#analyze').onclick = () => {
+  const r = analyze(draft.value);
+  scoreEl.textContent = r.ok ? r.score : '—';
+  noteEl.textContent = r.ok ? r.note+' · '+r.W+' words' : r.note;
+  notes.innerHTML = r.ok ? (r.hits.length ? 'Stock phrases: '+r.hits.join(', ') : 'No stock phrases found.') : '';
+};
+document.querySelector('#clarify').onclick = () => { draft.value = clarify(draft.value); };
+document.querySelector('#grammar').onclick = () => {
+  const found = grammar(draft.value);
+  notes.innerHTML = found.length ? found.map(x=>'<p>'+x+'</p>').join('') : 'No selected issues.';
+};
+const KEY = 'octo-v6-vault';
+function loadVault(){ try { return JSON.parse(localStorage.getItem(KEY)||'[]'); } catch { return []; } }
+function saveVault(items){ localStorage.setItem(KEY, JSON.stringify(items)); }
+function drawVault(){
+  const q = document.querySelector('#vault-q').value.toLowerCase();
+  const items = loadVault().filter(n => !q || (n.title+' '+n.body).toLowerCase().includes(q));
+  document.querySelector('#notes-list').innerHTML = items.map(n => '<article class="card"><strong>'+n.title+'</strong><p>'+n.body.slice(0,180)+'</p></article>').join('') || '<p class="muted">No notes.</p>';
+}
+document.querySelector('#save-note').onclick = () => {
+  const title = document.querySelector('#vault-title').value.trim() || 'Untitled';
+  const body = document.querySelector('#vault-body').value.trim();
+  if (!body) return;
+  const items = loadVault(); items.unshift({ title, body, at: Date.now() });
+  saveVault(items.slice(0,100));
+  document.querySelector('#vault-body').value='';
+  drawVault();
+};
+document.querySelector('#vault-q').oninput = drawVault;
+drawVault();
+function probe(){
+  const ram = navigator.deviceMemory ? navigator.deviceMemory+' GB reported' : 'Not reported by this browser';
+  const cores = navigator.hardwareConcurrency || 'unknown';
+  const fit = navigator.deviceMemory && navigator.deviceMemory <= 8 ? 'Stay at 1B–3B' : '7B may fit if RAM is 16 GB+';
+  document.querySelector('#probe').innerHTML = [
+    ['Device memory', ram],
+    ['CPU threads', String(cores)],
+    ['Suggested class', fit]
+  ].map(([k,v]) => '<article class="card"><p class="muted">'+k+'</p><strong>'+v+'</strong></article>').join('');
+}
+probe();
+const localOnly = document.querySelector('#local-only');
+localOnly.onchange = () => {
+  const on = localOnly.checked;
+  document.querySelector('#privacy-copy').textContent = on ? 'Local-only is on. Links that leave this page are hidden.' : 'Local-only is off.';
+  document.querySelectorAll('a[href^="http"], a[href^="../"]').forEach(a => a.style.display = on ? 'none' : '');
+};
+</script>
+</body>
+</html>
