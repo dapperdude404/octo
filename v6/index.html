@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>OCTO AI · V6 workstation</title>
-<meta name="description" content="OCTO AI V6 workstation preview by ARYAN SINGH STUDIO. Document pattern report, local similarity review, writing tools, and a local vault." />
+<meta name="description" content="OCTO AI V6 workstation preview by ARYAN SINGH STUDIO. Document desk, pattern report, local similarity review, and a local vault." />
 <style>
 :root { color-scheme: dark; --ink:#0c100d; --panel:#141a16; --line:#2b342c; --fg:#f3ecdf; --muted:#a39b8c; --copper:#e08a45; --ink-on:#2a1608; --good:#9dcc8a; --warn:#e0b15a; }
 * { box-sizing: border-box; }
@@ -48,6 +48,7 @@ footer { margin-top:2rem; color:var(--muted); font-size:.85rem; }
     <p class="kicker">ARYAN SINGH STUDIO</p>
     <div class="tabs" role="group" aria-label="Workstation">
       <button class="tab" type="button" data-view="home" aria-pressed="true">Overview</button>
+      <a class="tab" href="./desk/">Document desk</a>
       <a class="tab" href="./detector/">Document report</a>
       <a class="tab" href="./plagiarism/">Similarity review</a>
       <button class="tab" type="button" data-view="write">Writing desk</button>
@@ -61,9 +62,9 @@ footer { margin-top:2rem; color:var(--muted); font-size:.85rem; }
     <section class="view on" id="home">
       <p class="badge exp">V6 preview · not the live release</p>
       <h1>OCTO workstation</h1>
-      <p class="muted">The live product is still the document studio. New surfaces are the document pattern report and the local similarity review.</p>
+      <p class="muted">The live product is still the document studio. The new working surface is the document desk.</p>
       <div class="grid three">
-        <article class="card"><span class="badge exp">Experimental</span><h2>Document report</h2><p>Drop a PDF, DOCX, or TXT. Score surface patterns. Not proof of AI authorship.</p><p><a href="./detector/">Open the report</a></p></article>
+        <article class="card"><span class="badge exp">Experimental</span><h2>Document desk</h2><p>One report: pattern, grammar, clarity, local similarity, and optional OCR.</p><p><a href="./desk/">Open the desk</a></p></article>
         <article class="card"><span class="badge exp">Experimental</span><h2>Similarity review</h2><p>Compare a submission against reference files. Local only. Not Turnitin.</p><p><a href="./plagiarism/">Open the review</a></p></article>
         <article class="card"><span class="badge live">Live</span><h2>Document studio</h2><p>PDF, Word, writing tools, and face comparison already shipped.</p><p><a href="../app/">Open the live studio</a></p></article>
       </div>
@@ -71,13 +72,13 @@ footer { margin-top:2rem; color:var(--muted); font-size:.85rem; }
 
     <section class="view" id="write">
       <h1>Writing desk</h1>
-      <p class="muted">Rule-based checks only. A high score is not proof of AI authorship. For a file, use the document report.</p>
+      <p class="muted">Rule-based checks only. A high score is not proof of AI authorship. For a file, use the document desk.</p>
       <textarea id="draft" placeholder="Paste at least 40 words for a pattern check."></textarea>
       <div class="row" style="margin-top:.7rem">
         <button class="btn solid" type="button" id="analyze">Check pattern</button>
         <button class="btn" type="button" id="clarify">Clarify wording</button>
         <button class="btn" type="button" id="grammar">Grammar notes</button>
-        <a class="btn" href="./detector/">Open document report</a>
+        <a class="btn" href="./desk/">Open document desk</a>
       </div>
       <div class="grid two" style="margin-top:1rem">
         <article class="card"><p class="muted">Pattern score</p><p class="score" id="score">—</p><p id="score-note" class="muted">Need 40 words.</p></article>
@@ -104,7 +105,7 @@ footer { margin-top:2rem; color:var(--muted); font-size:.85rem; }
     <section class="view" id="studio">
       <h1>Document studio</h1>
       <p class="muted">The shipped app is unchanged. Use it for PDF, Word, assistant, and face tools.</p>
-      <p class="row"><a class="btn solid" href="../app/">Open live studio</a><a class="btn" href="./detector/">Document report</a><a class="btn" href="./plagiarism/">Similarity review</a></p>
+      <p class="row"><a class="btn solid" href="../app/">Open live studio</a><a class="btn" href="./desk/">Document desk</a><a class="btn" href="./plagiarism/">Similarity review</a></p>
     </section>
 
     <section class="view" id="privacy">
