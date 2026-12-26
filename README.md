@@ -55,9 +55,9 @@ On a Windows development machine, run `npm ci` and `npm run build:win` from `des
 For connected tools, set the server address in account settings and sign in with email. The API server must allow the desktop origin `octo://studio`. Use HTTPS for a remote server. The OpenAI key stays on the server.
 
 ## About
-Hi, I'm **Aryan Sengar**, an M.Tech student. I built Octo as a free tool for students and writers who want to check their text and finish everyday tasks in one place.
+Hi, I'm **Aryan Singh**, an M.Tech student. I built Octo as a free tool for students and writers who want to check their text and finish everyday tasks in one place.
 
-**Developer:** [dapperdude404](https://github.com/dapperdude404) · **Portfolio:** [Aryan Sengar — AI & Engineering](https://dapperdude404.github.io/octo/portfolio/)
+**Developer:** [dapperdude404](https://github.com/dapperdude404) · **Portfolio:** [Aryan Singh — AI & Engineering](https://dapperdude404.github.io/octo/portfolio/)
 
 ## Latest release: v5.0.0 — Academic Research Studio foundation
 
@@ -258,6 +258,6 @@ MIT. See [LICENSE](LICENSE).
 
 **If Octo helped you, give it a star on GitHub.**
 
-Made by [Aryan Sengar](https://github.com/dapperdude404)
+Made by [Aryan Singh](https://github.com/dapperdude404)
 
 </div>
